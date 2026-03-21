@@ -1,0 +1,253 @@
+# Roadmap: 电影推荐系统毕设改进
+
+**Project:** 基于深度学习的电影推荐系统模型对比与部署
+**Timeline:** 1.5-2周
+**Phases:** 7个阶段
+**Requirements:** 37个v1需求
+
+---
+
+## Phase Overview
+
+| # | Phase | Goal | Requirements | Est. Time |
+|---|-------|------|--------------|-----------|
+| 1 | Data Pipeline | 构建统一数据加载器与评估工具 | DATA-01~04 | 1天 |
+| 2 | SVD Baseline | 实现SVD基线模型并评估 | SVD-01~04 | 1天 |
+| 3 | NCF Model | 实现NCF深度模型并评估 | NCF-01~05 | 1.5天 |
+| 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
+| 5 | Model Comparison | 模型对比分析与最优选择 | COMP-01~04 | 1天 |
+| 6 | Django Backend | 后端API开发与模型部署 | API-01~09 | 2天 |
+| 7 | WeChat Frontend | 小程序功能增强与联调 | UI-01~06 | 1.5天 |
+
+---
+
+## Phase 1: Data Pipeline
+
+**Goal:** 建立统一的数据加载、划分和评估基础设施，为三个模型提供一致的数据支持。
+
+**Requirements:**
+- DATA-01: 统一数据加载器支持 MovieLens 1M 数据集读取
+- DATA-02: 用户分层划分训练集/验证集/测试集（8:1:1），防止数据泄露
+- DATA-03: 构建用户-电影交互二分图（为 LightGCN 准备）
+- DATA-04: 实现统一的评估指标计算工具（RMSE、Precision@K、Recall@K、NDCG@K）
+
+**Success Criteria:**
+1. 数据加载器可以正确读取 MovieLens 1M 数据集并解析用户、电影、评分信息
+2. 数据集按 8:1:1 比例划分，同一用户的所有评分记录在同一划分中（防止泄露）
+3. 交互图结构包含用户节点、电影节点和评分边，支持邻接矩阵生成
+4. 评估工具可以对任意模型的预测结果计算四个指标并输出报告
+
+**Key Deliverables:**
+- `learning/data_loader.py` - 统一数据加载器
+- `learning/dataset_split.py` - 数据集划分工具
+- `learning/graph_builder.py` - 交互图构建器
+- `learning/evaluator.py` - 评估指标计算工具
+
+---
+
+## Phase 2: SVD Baseline
+
+**Goal:** 使用 surprise 库实现 SVD 矩阵分解模型，作为对比实验的基线。
+
+**Requirements:**
+- SVD-01: 使用 scikit-surprise 实现 SVD 矩阵分解模型
+- SVD-02: 在训练集上训练 SVD 模型，验证集调参
+- SVD-03: 在测试集上计算所有评估指标并记录
+- SVD-04: 导出模型为可部署格式（.pkl）
+
+**Success Criteria:**
+1. SVD模型可以在训练集上收敛，验证集RMSE稳定
+2. 测试集上输出所有四个指标（RMSE、Precision@10、Recall@10、NDCG@10）
+3. 模型保存为可加载的 pickle 文件
+4. 训练时间控制在 5 分钟内
+
+**Key Deliverables:**
+- `learning/models/svd_model.py` - SVD模型实现
+- `learning/train_svd.py` - 训练脚本
+- `models/svd_model.pkl` - 导出模型
+- `results/svd_results.json` - 评估结果
+
+---
+
+## Phase 3: NCF Neural Model
+
+**Goal:** PyTorch 实现 NCF（Neural Collaborative Filtering）模型，验证深度学习在推荐任务上的效果。
+
+**Requirements:**
+- NCF-01: PyTorch 实现 NCF 网络（Embedding层 + MLP）
+- NCF-02: 实现 BPR 损失函数或二元交叉熵损失
+- NCF-03: 在训练集上训练 NCF 模型，验证集调参
+- NCF-04: 在测试集上计算所有评估指标并记录
+- NCF-05: 导出模型为可部署格式（.pth）
+
+**Success Criteria:**
+1. NCF网络包含用户Embedding、物品Embedding和多层感知机
+2. 损失函数正确实现，训练过程稳定收敛
+3. 测试集指标优于 SVD 基线（特别是 Precision@K 和 Recall@K）
+4. 模型保存为 PyTorch state_dict 格式
+
+**Key Deliverables:**
+- `learning/models/ncf_model.py` - NCF模型实现
+- `learning/train_ncf.py` - 训练脚本
+- `models/ncf_model.pth` - 导出模型
+- `results/ncf_results.json` - 评估结果
+
+---
+
+## Phase 4: LightGCN Model
+
+**Goal:** 实现 LightGCN 图神经网络模型，作为毕设的创新点和核心贡献。
+
+**Requirements:**
+- LIGHT-01: 构建用户-物品二分图数据结构
+- LIGHT-02: 实现 LightGCN 图卷积层（无激活函数、对称归一化）
+- LIGHT-03: 实现层聚合（Layer Aggregation）
+- LIGHT-04: 在训练集上训练 LightGCN 模型，验证集调参
+- LIGHT-05: 在测试集上计算所有评估指标并记录
+- LIGHT-06: 导出模型为可部署格式（.pth）
+
+**Success Criteria:**
+1. 正确实现 LightGCN 的核心：去除非线性激活、对称归一化邻接矩阵
+2. 支持多层图卷积（默认 3-4 层）和层聚合
+3. 测试集指标在所有模型中最优
+4. 模型可以导出并支持推理时的用户/电影Embedding获取
+
+**Key Deliverables:**
+- `learning/models/lightgcn_model.py` - LightGCN模型实现
+- `learning/train_lightgcn.py` - 训练脚本
+- `models/lightgcn_model.pth` - 导出模型
+- `results/lightgcn_results.json` - 评估结果
+
+---
+
+## Phase 5: Model Comparison
+
+**Goal:** 系统对比三个模型的性能，生成论文所需的表格和图表，选择最优模型。
+
+**Requirements:**
+- COMP-01: 整理三个模型的所有指标对比表
+- COMP-02: 绘制对比图表（柱状图、折线图）
+- COMP-03: 进行统计显著性检验（如适用）
+- COMP-04: 选择最优模型并记录选择依据
+
+**Success Criteria:**
+1. 对比表格包含所有模型在所有指标上的结果
+2. 图表清晰展示模型间的性能差异（柱状图对比各指标）
+3. 明确指出 LightGCN 是最优模型，并有数据支撑
+4. 生成论文可用的对比图（高分辨率，适合插入论文）
+
+**Key Deliverables:**
+- `results/comparison_table.md` - 对比表格
+- `results/comparison_charts.png` - 对比图表
+- `results/best_model.txt` - 最优模型标识
+- `results/analysis_report.md` - 分析报告
+
+---
+
+## Phase 6: Django Backend
+
+**Goal:** 将最优模型部署到 Django 后端，实现功能增强的 API 接口。
+
+**Requirements:**
+- API-01: 模型抽象层（Strategy Pattern）统一接口
+- API-02: 实现类型筛选 API（/api/movies/genre/<genre>/）
+- API-03: 实现热门排行榜 API（/api/movies/top/popular/）
+- API-04: 实现评分排行榜 API（/api/movies/top/rating/）
+- API-05: 实现电影详情 API（/api/movies/detail/<movie_id>/）
+- API-06: 实现推荐历史记录 API（POST /api/recommend/record/）
+- API-07: 实现推荐历史查询 API（GET /api/history/recommend/）
+- API-08: 全局模型缓存（避免每次请求加载 pickle）
+- API-09: 部署最优模型推荐 API
+
+**Success Criteria:**
+1. 最优模型（LightGCN）集成到 Django，支持推荐 API 调用
+2. 所有新 API 返回正确格式的 JSON 数据
+3. 模型在应用启动时加载一次，后续请求使用缓存
+4. 推荐历史正确记录到数据库，支持查询和展示
+
+**Key Deliverables:**
+- `django/mysite/connTest/models.py` - 推荐历史模型
+- `django/mysite/connTest/recommender/` - 推荐器模块
+- `django/mysite/connTest/views.py` - API视图更新
+- `django/mysite/connTest/urls.py` - URL路由更新
+
+---
+
+## Phase 7: WeChat Frontend
+
+**Goal:** 小程序功能增强，支持类型筛选、排行榜、详情页和推荐历史。
+
+**Requirements:**
+- UI-01: 首页添加类型筛选器
+- UI-02: 首页显示当前使用的模型名称
+- UI-03: 新增排行榜页面（热门榜 + 评分榜）
+- UI-04: 新增电影详情页面
+- UI-05: 新增推荐历史页面
+- UI-06: 推荐历史显示使用的模型标签
+
+**Success Criteria:**
+1. 首页可以选择电影类型进行筛选
+2. 推荐结果下方显示"基于 LightGCN 模型推荐"
+3. 排行榜页面有两个 Tab：热门榜（评分人数最多）和评分榜（平均分最高）
+4. 点击电影进入详情页，显示电影信息和评分统计
+5. 推荐历史页面显示历史记录，带模型标签（不同颜色区分）
+
+**Key Deliverables:**
+- `wechatdevs/pages/movies/movies.js/wxml/wxss` - 首页更新
+- `wechatdevs/pages/rank/` - 排行榜页面
+- `wechatdevs/pages/detail/` - 详情页面
+- `wechatdevs/pages/history/` - 历史页面
+- `wechatdevs/app.json` - 路由配置更新
+
+---
+
+## Dependency Graph
+
+```
+Phase 1 (Data Pipeline)
+    │
+    ├──→ Phase 2 (SVD)
+    │
+    ├──→ Phase 3 (NCF)
+    │
+    └──→ Phase 4 (LightGCN)
+            │
+            ▼
+    ┌──────────────────┐
+    │ Phase 5 (Comparison) │
+    └──────────────────┘
+            │
+            ├──→ Phase 6 (Backend) ──→ Phase 7 (Frontend)
+```
+
+**关键路径:** Phase 1 → Phase 4 → Phase 5 → Phase 6 → Phase 7
+
+---
+
+## Timeline
+
+| 日期 | 阶段 | 任务 |
+|------|------|------|
+| Day 1 | Phase 1 | 数据管道搭建 |
+| Day 2 | Phase 2 | SVD 模型实现 |
+| Day 3-4 | Phase 3 | NCF 模型实现 |
+| Day 5-6 | Phase 4 | LightGCN 模型实现 |
+| Day 7 | Phase 5 | 模型对比分析 |
+| Day 8-9 | Phase 6 | Django 后端开发 |
+| Day 10 | Phase 7 | 小程序前端开发 |
+
+---
+
+## Risk Mitigation
+
+| Risk | Phase | Mitigation |
+|------|-------|------------|
+| LightGCN训练时间过长 | Phase 4 | 减少 epoch，或使用更小 embedding_dim |
+| 模型导出格式不兼容 | Phase 4,6 | 提前验证模型加载和推理 |
+| Django内存不足 | Phase 6 | 模型全局缓存，避免重复加载 |
+| 小程序审核延迟 | Phase 7 | 使用开发者工具本地演示 |
+
+---
+
+*Roadmap created: 2025-03-21*
+*Based on: plan.md and REQUIREMENTS.md*
