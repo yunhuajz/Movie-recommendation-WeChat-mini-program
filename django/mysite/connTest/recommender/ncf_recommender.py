@@ -13,6 +13,9 @@ if PROJECT_ROOT not in sys.path:
 
 from learning.models.ncf_model import NCFModel, NUM_USERS
 
+# Import Django models for database queries
+from connTest.models import Movie
+
 
 class NCFRecommender(Recommender):
     """Neural Collaborative Filtering recommender using NCF model."""
@@ -91,14 +94,19 @@ class NCFRecommender(Recommender):
         top_movies = sorted_movies[:top_k]
 
         # Build response with movie metadata
-        # Note: Movie model will be available in future phases
-        # For now, return basic movie info
         results = []
         for mid, score in top_movies:
+            try:
+                movie = Movie.objects.get(pk=mid)
+                title = movie.title
+                genres = [g.name for g in movie.genres.all()]
+            except Movie.DoesNotExist:
+                title = f"Movie {mid}"
+                genres = []
             results.append({
                 'movie_id': mid,
-                'title': f"Movie {mid}",  # Placeholder - will use Movie model later
-                'genres': [],
+                'title': title,
+                'genres': genres,
                 'predicted_rating': round(score, 2)
             })
 
@@ -163,10 +171,17 @@ class NCFRecommender(Recommender):
         # Build response with movie metadata
         results = []
         for mid, similarity in top_movies:
+            try:
+                movie = Movie.objects.get(pk=mid)
+                title = movie.title
+                genres = [g.name for g in movie.genres.all()]
+            except Movie.DoesNotExist:
+                title = f"Movie {mid}"
+                genres = []
             results.append({
                 'movie_id': mid,
-                'title': f"Movie {mid}",  # Placeholder - will use Movie model later
-                'genres': [],
+                'title': title,
+                'genres': genres,
                 'similarity_score': round(similarity, 4)
             })
 
