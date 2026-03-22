@@ -221,5 +221,10 @@ class Evaluator:
         print("Evaluation Report")
         print("=" * 40)
         for metric, value in sorted(results.items()):
-            print(f"{metric:20s}: {value:.4f}")
+            if isinstance(value, float):
+                print(f"{metric:20s}: {value:.4f}")
+            elif isinstance(value, int):
+                print(f"{metric:20s}: {value}")
+            else:
+                print(f"{metric:20s}: {value}")
         print("=" * 40)
