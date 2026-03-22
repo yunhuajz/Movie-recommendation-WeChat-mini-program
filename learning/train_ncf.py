@@ -51,7 +51,7 @@ def train_ncf(data_dir: str, output_path: str, results_path: str):
     )
 
     # Train with early stopping
-    model.fit(train_df, val_df=val_df, data_dir=data_dir)
+    model.fit(train_df, val_df=val_df, data_dir=data_dir, full_ratings_df=loader.ratings)
     train_time = time.time() - start_time
     print(f"  Training time: {train_time:.1f}s")
 

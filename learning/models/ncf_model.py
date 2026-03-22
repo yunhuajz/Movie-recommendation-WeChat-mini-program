@@ -115,7 +115,9 @@ class NCFModel(nn.Module):
         concat = torch.cat([gmf_vector, mlp_vector], dim=-1)
 
         # Final prediction
-        output = self.output_layer(concat).squeeze()
+        output = self.output_layer(concat)
+        # Ensure output is 1D: shape [batch_size, 1] -> [batch_size]
+        output = output.view(-1)
 
         # Scale to [1, 5] rating range using sigmoid
         rating = MIN_RATING + (MAX_RATING - MIN_RATING) * torch.sigmoid(output)
@@ -134,9 +136,19 @@ class NCFModel(nn.Module):
 
         return len(unique_users), len(unique_items)
 
+    def set_full_mappings(self, full_ratings_df: pd.DataFrame):
+        """Set mappings from full dataset for evaluation on held-out users.
+
+        This should be called after fit() to enable evaluation on test users
+        that weren't in the training set. For unseen users, predictions will
+        return the global mean.
+        """
+        self._create_mappings(full_ratings_df)
+
     def fit(self, ratings_df: pd.DataFrame,
             val_df: Optional[pd.DataFrame] = None,
             data_dir: Optional[str] = None,
+            full_ratings_df: Optional[pd.DataFrame] = None,
             epochs: int = 20,
             batch_size: int = 256,
             lr: float = 0.001,
@@ -149,6 +161,8 @@ class NCFModel(nn.Module):
             ratings_df: Training DataFrame with columns [UserID, MovieID, Rating]
             val_df: Optional validation DataFrame for early stopping
             data_dir: Path to data directory (needed for NCFDataset)
+            full_ratings_df: Full dataset DataFrame for creating complete mappings.
+                           If provided, mappings will include all users/items for evaluation.
             epochs: Number of training epochs
             batch_size: Batch size for training
             lr: Learning rate for Adam optimizer
@@ -165,13 +179,23 @@ class NCFModel(nn.Module):
         if data_dir is None:
             raise ValueError("data_dir is required for NCF training")
 
-        # Create mappings
-        self._create_mappings(ratings_df)
+        # Create mappings from full dataset if provided, otherwise from training data
+        mappings_df = full_ratings_df if full_ratings_df is not None else ratings_df
+        self._create_mappings(mappings_df)
         self.global_mean = ratings_df['Rating'].mean()
 
-        # Setup device
-        device = torch.device(device if torch.cuda.is_available() else 'cpu')
-        self.to(device)
+        # Update num_users and num_items to match full dataset
+        self.num_users = len(self.user_id_map)
+        self.num_items = len(self.item_id_map)
+
+        # Re-initialize embeddings if sizes changed
+        if self.user_embedding_gmf.num_embeddings != self.num_users:
+            self.user_embedding_gmf = nn.Embedding(self.num_users, self.embedding_dim)
+            self.user_embedding_mlp = nn.Embedding(self.num_users, self.embedding_dim)
+            self.item_embedding_gmf = nn.Embedding(self.num_items, self.embedding_dim)
+            self.item_embedding_mlp = nn.Embedding(self.num_items, self.embedding_dim)
+            self._init_weights()
+            self.to(device)
 
         # Create dataset with negative sampling
         dataset = NCFDataset(data_dir, ratings_df)
