@@ -185,15 +185,15 @@
 **Goal:** 将最优模型（NCF）部署到 Django 后端，实现功能增强的 API 接口。
 
 **Requirements:**
-- API-01: 模型抽象层（Strategy Pattern）统一接口
-- API-02: 实现类型筛选 API（/api/movies/genre/<genre>/）
-- API-03: 实现热门排行榜 API（/api/movies/top/popular/）
-- API-04: 实现评分排行榜 API（/api/movies/top/rating/）
-- API-05: 实现电影详情 API（/api/movies/detail/<movie_id>/）
-- API-06: 实现推荐历史记录 API（POST /api/recommend/record/）
-- API-07: 实现推荐历史查询 API（GET /api/history/recommend/）
-- API-08: 全局模型缓存（避免每次请求加载 pickle）
-- API-09: 部署 NCF 模型推荐 API
+- API-01: [x] 模型抽象层（Strategy Pattern）统一接口
+- API-02: [x] 实现类型筛选 API（/api/movies/genre/<genre>/）
+- API-03: [x] 实现热门排行榜 API（/api/movies/top/popular/）
+- API-04: [x] 实现评分排行榜 API（/api/movies/top/rating/）
+- API-05: [x] 实现电影详情 API（/api/movies/detail/<movie_id>/）
+- API-06: [x] 实现推荐历史记录 API（POST /api/recommend/record/）
+- API-07: [x] 实现推荐历史查询 API（GET /api/history/recommend/）
+- API-08: [x] 全局模型缓存（避免每次请求加载 pickle）
+- API-09: [x] 部署 NCF 模型推荐 API
 
 **Success Criteria:**
 1. NCF 模型集成到 Django，支持推荐 API 调用
@@ -212,9 +212,9 @@
 **Plans:**
 - [x] 06-01-PLAN.md - Model Abstraction Layer (API-01, API-08, API-09)
 - [x] 06-02-PLAN.md - Django Models (API-06, API-07)
-- [ ] 06-03-PLAN.md - MovieLens Data Migration
-- [ ] 06-04-PLAN.md - API Endpoints (API-02, API-03, API-04, API-05)
-- [ ] 06-05-PLAN.md - Recommendation History API (API-06, API-07)
+- [x] 06-03-PLAN.md - MovieLens Data Migration
+- [x] 06-04-PLAN.md - API Endpoints (API-02, API-03, API-04, API-05)
+- [x] 06-05-PLAN.md - Recommendation History API (API-06, API-07)
 
 ---
 
@@ -295,4 +295,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Updated: 2026-03-22 after Phase 6 planning*
+*Updated: 2026-03-22 after Phase 6 Plan 05 completion*
