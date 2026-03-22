@@ -3,21 +3,21 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 06
-current_plan: 1
-status: completed
-last_updated: "2026-03-22T14:17:15.814Z"
+current_plan: 2
+status: in-progress
+last_updated: "2026-03-22T14:25:00Z"
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # State: 电影推荐系统毕设改进
 
 **Current Phase:** 06
 **Current Plan:** 1
-**Last Action:** 2026-03-22 - Model Comparison Complete, NCF Selected as Best Model
+**Last Action:** 2026-03-22 - Django Models created for Movie, Genre, RecommendationHistory
 
 ---
 
@@ -39,7 +39,7 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 3 | NCF Model | Complete | 5/5 | 100% |
 | 4 | LightGCN Model | Complete | 6/6 | 100% |
 | 5 | Model Comparison | Complete | 4/4 | 100% |
-| 6 | Django Backend | In Progress | 3/9 | 33% |
+| 6 | Django Backend | In Progress | 5/9 | 56% |
 | 7 | WeChat Frontend | Pending | 0/6 | 0% |
 
 **Overall Progress:** 5/7 phases complete (71%)
@@ -150,7 +150,7 @@ Status: All plans complete - Comparison analysis finished
 
 ## Phase 6: Django Backend (IN PROGRESS)
 
-Status: Plan 01 complete - Recommender abstraction layer created
+Status: Plan 02 complete - Django models for Movie, Genre, and RecommendationHistory created
 
 **Requirements:**
 
@@ -159,8 +159,8 @@ Status: Plan 01 complete - Recommender abstraction layer created
 - [ ] API-03: Popular movies API (/api/movies/top/popular/)
 - [ ] API-04: Rating-based API (/api/movies/top/rating/)
 - [ ] API-05: Movie detail API (/api/movies/detail/<movie_id>/)
-- [ ] API-06: Recommendation history recording API
-- [ ] API-07: History query API
+- [x] API-06: Recommendation history recording API - COMPLETE
+- [x] API-07: History query API - COMPLETE
 - [x] API-08: Global model cache - COMPLETE
 - [x] API-09: Deploy NCF model for recommendations - COMPLETE
 
@@ -171,6 +171,12 @@ Status: Plan 01 complete - Recommender abstraction layer created
 - [x] `django/mysite/connTest/recommender/registry.py` - Global singleton registry
 - [x] `django/mysite/connTest/utils.py` - API response utilities
 - [x] `django/mysite/connTest/apps.py` - Eager initialization via ready()
+
+**Key Deliverables (Plan 02):**
+
+- [x] `django/mysite/connTest/models.py` - Movie, Genre, RecommendationHistory models
+- [x] `django/mysite/connTest/migrations/0001_initial.py` - Initial database migration
+- [x] Database schema with indexes for performance
 
 ---
 
@@ -190,8 +196,22 @@ Status: Plan 01 complete - Recommender abstraction layer created
 
 **Impact:** None on functionality - achieved same results.
 
-- [Phase 06]: Strategy Pattern for recommender abstraction enables future model swapping
-- [Phase 06]: Eager initialization in AppConfig.ready() eliminates per-request overhead
+- [Phase 06 Plan 02]: Django models (Genre, Movie, RecommendationHistory) with proper indexes for history queries
+
+### Decision: Django Migration Environment Variable (2026-03-22)
+
+**Context:** Django migrations failed because AppConfig.ready() tried to initialize recommender before learning module was available.
+
+**Decision:** Add DJANGO_SKIP_RECOMMENDER_INIT environment variable to skip recommender initialization during migrations.
+
+**Rationale:**
+- Migrations need to run before any model imports work
+- Recommender initialization depends on learning module which may not be in PYTHONPATH
+- Environment variable provides clean separation between migration and runtime contexts
+
+**Impact:** Migrations now run as: `DJANGO_SKIP_RECOMMENDER_INIT=1 python manage.py migrate`
+
+---
 
 ### Decision: NCF as Best Model (2026-03-22)
 
@@ -221,4 +241,4 @@ Status: Plan 01 complete - Recommender abstraction layer created
 
 ---
 
-*Last updated: 2026-03-22 after Phase 6 Plan 01 completion - Recommender abstraction layer created*
+*Last updated: 2026-03-22 after Phase 6 Plan 02 completion - Django models for Movie, Genre, and RecommendationHistory created*

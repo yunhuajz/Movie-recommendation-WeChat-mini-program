@@ -210,8 +210,8 @@
 - `django/mysite/connTest/migrations/` - Data migration for MovieLens import
 
 **Plans:**
-- [ ] 06-01-PLAN.md - Model Abstraction Layer (API-01, API-08, API-09)
-- [ ] 06-02-PLAN.md - Django Models (API-06, API-07)
+- [x] 06-01-PLAN.md - Model Abstraction Layer (API-01, API-08, API-09)
+- [x] 06-02-PLAN.md - Django Models (API-06, API-07)
 - [ ] 06-03-PLAN.md - MovieLens Data Migration
 - [ ] 06-04-PLAN.md - API Endpoints (API-02, API-03, API-04, API-05)
 - [ ] 06-05-PLAN.md - Recommendation History API (API-06, API-07)
