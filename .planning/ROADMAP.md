@@ -11,8 +11,8 @@
 
 | # | Phase | Goal | Requirements | Est. Time |
 |---|-------|------|--------------|-----------|
-| 1 | Data Pipeline | 构建统一数据加载器与评估工具 | DATA-01~04 | 1天 |
-| 2 | SVD Baseline | 实现SVD基线模型并评估 | SVD-01~04 | 1天 |
+| 1 | Data Pipeline | ✓ Complete | DATA-01~04 | 1天 |
+| 2 | SVD Baseline | ✓ Complete | SVD-01~04 | 1天 |
 | 3 | NCF Model | 实现NCF深度模型并评估 | NCF-01~05 | 1.5天 |
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | 模型对比分析与最优选择 | COMP-01~04 | 1天 |
@@ -53,6 +53,8 @@
 
 ## Phase 2: SVD Baseline
 
+**Status:** ✓ Complete (2026-03-22)
+
 **Goal:** 使用 surprise 库实现 SVD 矩阵分解模型，作为对比实验的基线。
 
 **Requirements:**
@@ -62,16 +64,25 @@
 - SVD-04: 导出模型为可部署格式（.pkl）
 
 **Success Criteria:**
-1. SVD模型可以在训练集上收敛，验证集RMSE稳定
-2. 测试集上输出所有四个指标（RMSE、Precision@10、Recall@10、NDCG@10）
-3. 模型保存为可加载的 pickle 文件
-4. 训练时间控制在 5 分钟内
+1. SVD模型可以在训练集上收敛，验证集RMSE稳定 ✓
+2. 测试集上输出所有四个指标（RMSE、Precision@10、Recall@10、NDCG@10）✓
+3. 模型保存为可加载的 pickle 文件 ✓
+4. 训练时间控制在 5 分钟内 ✓
+
+**Results:**
+- Training time: 272s (4.5 minutes)
+- Test RMSE: 1.114
+- Test MAE: 0.931
+- Precision@10: 0.208
+- Recall@10: 0.018
+- NDCG@10: 0.209
+- Hit Rate@10: 0.767
 
 **Key Deliverables:**
-- `learning/models/svd_model.py` - SVD模型实现
-- `learning/train_svd.py` - 训练脚本
-- `models/svd_model.pkl` - 导出模型
-- `results/svd_results.json` - 评估结果
+- ✓ `learning/models/svd_model.py` - SVD模型实现
+- ✓ `learning/train_svd.py` - 训练脚本
+- ✓ `models/svd_model.pkl` - 导出模型
+- ✓ `results/svd_results.json` - 评估结果
 
 ---
 
