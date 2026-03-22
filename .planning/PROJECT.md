@@ -12,16 +12,15 @@
 
 ### Validated
 
-(Existing — mapped from codebase)
 - ✓ 基础推荐API（同类型推荐、协同推荐）— existing
 - ✓ 微信小程序前端框架 — existing
 - ✓ Django后端基础架构 — existing
 - ✓ MovieLens 1M数据集预处理 — existing
+- ✓ 统一数据加载器与数据集划分（8:1:1）— Phase 1
+- ✓ SVD基线模型实现与评估 — Phase 2 (RMSE=1.11, 训练4.5分钟)
 
 ### Active
 
-- [ ] 统一数据加载器与数据集划分（训练/验证/测试 8:1:1）
-- [ ] SVD基线模型实现与评估
 - [ ] NCF深度模型实现与评估
 - [ ] LightGCN图神经网络模型实现与评估
 - [ ] 模型对比评估（RMSE、Precision@K、Recall@K、NDCG）
@@ -72,4 +71,4 @@
 | Deploy only best model | 简化部署，专注对比实验本身 | — Pending |
 
 ---
-*Last updated: 2025-03-21 after project initialization*
+*Last updated: 2026-03-22 after Phase 2 (SVD baseline) completion*
