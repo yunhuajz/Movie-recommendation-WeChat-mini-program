@@ -186,7 +186,9 @@ class NCFModel(nn.Module):
               f"embedding_dim={self.embedding_dim}")
 
         best_val_loss = float('inf')
+        best_epoch = 0
         patience_counter = 0
+        best_state = None
 
         for epoch in range(epochs):
             self.train()
@@ -239,15 +241,23 @@ class NCFModel(nn.Module):
                 # Early stopping
                 if val_loss < best_val_loss:
                     best_val_loss = val_loss
+                    best_epoch = epoch
                     patience_counter = 0
+                    # Save best model state
+                    best_state = {k: v.cpu().clone() for k, v in self.state_dict().items()}
                 else:
                     patience_counter += 1
                     if patience_counter >= patience:
-                        print(f"  Early stopping at epoch {epoch + 1}")
+                        print(f"  Early stopping at epoch {epoch + 1} (best: {best_epoch + 1})")
                         break
             else:
                 if (epoch + 1) % 5 == 0 or epoch == 0:
                     print(f"  Epoch {epoch + 1}/{epochs}, Loss: {avg_loss:.4f}")
+
+        # Restore best model
+        if best_state is not None:
+            self.load_state_dict(best_state)
+            print(f"  Restored best model from epoch {best_epoch + 1}")
 
         self.is_fitted = True
         self.to('cpu')  # Move back to CPU for inference
