@@ -17,14 +17,14 @@ def import_movielens_data(apps, schema_editor):
 
     # Path to movies.dat (relative to project root)
     data_path = os.path.join(
-        os.path.dirname(__file__), '..', '..', '..', '..', '..',
+        os.path.dirname(__file__), '..', '..', '..', '..',
         'learning', 'ml-1m', 'movies.dat'
     )
 
     if not os.path.exists(data_path):
-        # Try alternative path
+        # Try alternative path (from project root direct)
         data_path = os.path.join(
-            os.path.dirname(__file__), '..', '..', '..',
+            os.path.dirname(__file__), '..', '..', '..', '..', '..',
             'learning', 'ml-1m', 'movies.dat'
         )
 
