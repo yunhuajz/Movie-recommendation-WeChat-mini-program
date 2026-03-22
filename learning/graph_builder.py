@@ -2,7 +2,7 @@ import torch
 import pandas as pd
 from typing import Dict, Tuple
 
-from .data_loader import MovieLensDataLoader
+from .data.data_loader import MovieLensDataLoader
 
 
 def build_bipartite_graph(ratings_df: pd.DataFrame,
