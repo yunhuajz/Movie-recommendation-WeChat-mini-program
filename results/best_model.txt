@@ -1,0 +1,4 @@
+NCF
+
+Selection Justification:
+NCF is selected as the best model with a weighted score of 1.000. It outperforms other models on 6/6 metrics and provides the best balance of prediction accuracy (RMSE: 0.971, MAE: 0.776) and ranking quality (NDCG@10: 0.241, Hit Rate@10: 0.790). Additionally, NCF has the fastest training time (164.5s), making it practical for deployment.
