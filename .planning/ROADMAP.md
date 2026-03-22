@@ -16,7 +16,7 @@
 | 3 | NCF Model | 实现NCF深度模型并评估 | NCF-01~05 | 1.5天 |
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | Complete | COMP-01~04 | 1天 |
-| 6 | Django Backend | 后端API开发与模型部署 | API-01~09 | 2天 |
+| 6 | 6/6 | Complete   | 2026-03-22 | 2天 |
 | 7 | WeChat Frontend | 小程序功能增强与联调 | UI-01~06 | 1.5天 |
 
 ---
@@ -210,7 +210,7 @@
 - `django/mysite/connTest/migrations/` - Data migration for MovieLens import
 
 **Plans:**
-- [x] 06-01-PLAN.md - Model Abstraction Layer (API-01, API-08, API-09)
+6/6 plans complete
 - [x] 06-02-PLAN.md - Django Models (API-06, API-07)
 - [x] 06-03-PLAN.md - MovieLens Data Migration
 - [x] 06-04-PLAN.md - API Endpoints (API-02, API-03, API-04, API-05)

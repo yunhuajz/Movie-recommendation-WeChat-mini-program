@@ -46,14 +46,14 @@
 ### Django Backend API (API)
 
 - [ ] **API-01**: 模型抽象层（Strategy Pattern）统一接口
-- [ ] **API-02**: 实现类型筛选 API（/api/movies/genre/<genre>/）
-- [ ] **API-03**: 实现热门排行榜 API（/api/movies/top/popular/）
-- [ ] **API-04**: 实现评分排行榜 API（/api/movies/top/rating/）
-- [ ] **API-05**: 实现电影详情 API（/api/movies/detail/<movie_id>/）
+- [x] **API-02**: 实现类型筛选 API（/api/movies/genre/<genre>/）
+- [x] **API-03**: 实现热门排行榜 API（/api/movies/top/popular/）
+- [x] **API-04**: 实现评分排行榜 API（/api/movies/top/rating/）
+- [x] **API-05**: 实现电影详情 API（/api/movies/detail/<movie_id>/）
 - [ ] **API-06**: 实现推荐历史记录 API（POST /api/recommend/record/）
 - [ ] **API-07**: 实现推荐历史查询 API（GET /api/history/recommend/）
 - [ ] **API-08**: 全局模型缓存（避免每次请求加载 pickle）
-- [ ] **API-09**: 部署最优模型推荐 API
+- [x] **API-09**: 部署最优模型推荐 API
 
 ### WeChat Mini Program Frontend (UI)
 
@@ -113,14 +113,14 @@
 | COMP-03 | Phase 5 | Pending |
 | COMP-04 | Phase 5 | Pending |
 | API-01 | Phase 6 | Pending |
-| API-02 | Phase 6 | Pending |
-| API-03 | Phase 6 | Pending |
-| API-04 | Phase 6 | Pending |
-| API-05 | Phase 6 | Pending |
+| API-02 | Phase 6 | Complete |
+| API-03 | Phase 6 | Complete |
+| API-04 | Phase 6 | Complete |
+| API-05 | Phase 6 | Complete |
 | API-06 | Phase 6 | Pending |
 | API-07 | Phase 6 | Pending |
 | API-08 | Phase 6 | Pending |
-| API-09 | Phase 6 | Pending |
+| API-09 | Phase 6 | Complete |
 | UI-01 | Phase 7 | Pending |
 | UI-02 | Phase 7 | Pending |
 | UI-03 | Phase 7 | Pending |
