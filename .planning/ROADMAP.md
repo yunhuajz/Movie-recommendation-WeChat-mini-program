@@ -38,10 +38,16 @@
 4. 评估工具可以对任意模型的预测结果计算四个指标并输出报告
 
 **Key Deliverables:**
-- `learning/data_loader.py` - 统一数据加载器
-- `learning/dataset_split.py` - 数据集划分工具
-- `learning/graph_builder.py` - 交互图构建器
-- `learning/evaluator.py` - 评估指标计算工具
+- `learning/data/data_loader.py` - MovieLensDataLoader class
+- `learning/data/dataset.py` - MovieLensDataset, NCFDataset, LightGCNDataset classes
+- `learning/data/splitter.py` - user_level_split with GroupShuffleSplit
+- `learning/graph_builder.py` - build_bipartite_graph for PyTorch Geometric
+- `learning/evaluator.py` - Unified Evaluator with RMSE, Precision@K, Recall@K, NDCG@K
+- `learning/utils/constants.py` - Configuration constants
+- `tests/` - pytest test suite for all components
+
+**Plans:**
+- [ ] 01-PLAN.md - Data Pipeline Implementation (6 waves, 8 tasks)
 
 ---
 
@@ -205,18 +211,18 @@
 
 ```
 Phase 1 (Data Pipeline)
-    │
+    |
     ├──→ Phase 2 (SVD)
-    │
+    |
     ├──→ Phase 3 (NCF)
-    │
+    |
     └──→ Phase 4 (LightGCN)
-            │
+            |
             ▼
     ┌──────────────────┐
     │ Phase 5 (Comparison) │
     └──────────────────┘
-            │
+            |
             ├──→ Phase 6 (Backend) ──→ Phase 7 (Frontend)
 ```
 
@@ -250,4 +256,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Based on: plan.md and REQUIREMENTS.md*
+*Updated: 2026-03-22 after Phase 1 planning*
