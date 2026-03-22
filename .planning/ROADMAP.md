@@ -11,8 +11,8 @@
 
 | # | Phase | Goal | Requirements | Est. Time |
 |---|-------|------|--------------|-----------|
-| 1 | Data Pipeline | ✓ Complete | DATA-01~04 | 1天 |
-| 2 | SVD Baseline | ✓ Complete | SVD-01~04 | 1天 |
+| 1 | Data Pipeline | Complete | DATA-01~04 | 1天 |
+| 2 | SVD Baseline | Complete | SVD-01~04 | 1天 |
 | 3 | NCF Model | 实现NCF深度模型并评估 | NCF-01~05 | 1.5天 |
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | 模型对比分析与最优选择 | COMP-01~04 | 1天 |
@@ -47,13 +47,13 @@
 - `tests/` - pytest test suite for all components
 
 **Plans:**
-- [ ] 01-PLAN.md - Data Pipeline Implementation (6 waves, 8 tasks)
+- [x] 01-PLAN.md - Data Pipeline Implementation (6 waves, 8 tasks)
 
 ---
 
 ## Phase 2: SVD Baseline
 
-**Status:** ✓ Complete (2026-03-22)
+**Status:** Complete (2026-03-22)
 
 **Goal:** 使用 surprise 库实现 SVD 矩阵分解模型，作为对比实验的基线。
 
@@ -64,10 +64,10 @@
 - SVD-04: 导出模型为可部署格式（.pkl）
 
 **Success Criteria:**
-1. SVD模型可以在训练集上收敛，验证集RMSE稳定 ✓
-2. 测试集上输出所有四个指标（RMSE、Precision@10、Recall@10、NDCG@10）✓
-3. 模型保存为可加载的 pickle 文件 ✓
-4. 训练时间控制在 5 分钟内 ✓
+1. SVD模型可以在训练集上收敛，验证集RMSE稳定
+2. 测试集上输出所有四个指标（RMSE、Precision@10、Recall@10、NDCG@10）
+3. 模型保存为可加载的 pickle 文件
+4. 训练时间控制在 5 分钟内
 
 **Results:**
 - Training time: 272s (4.5 minutes)
@@ -79,10 +79,10 @@
 - Hit Rate@10: 0.767
 
 **Key Deliverables:**
-- ✓ `learning/models/svd_model.py` - SVD模型实现
-- ✓ `learning/train_svd.py` - 训练脚本
-- ✓ `models/svd_model.pkl` - 导出模型
-- ✓ `results/svd_results.json` - 评估结果
+- `learning/models/svd_model.py` - SVD模型实现
+- `learning/train_svd.py` - 训练脚本
+- `models/svd_model.pkl` - 导出模型
+- `results/svd_results.json` - 评估结果
 
 ---
 
@@ -134,6 +134,12 @@
 - `learning/train_lightgcn.py` - 训练脚本
 - `models/lightgcn_model.pth` - 导出模型
 - `results/lightgcn_results.json` - 评估结果
+
+**Plans:**
+- [x] 04-PLAN.md - LightGCN Model Implementation (1 wave, 3 tasks)
+  - Task 1: Implement LightGCN model class with 3 layers, symmetric normalization, layer aggregation
+  - Task 2: Create training script with early stopping (patience=20, monitor val RMSE)
+  - Task 3: Update models __init__.py to export LightGCN
 
 ---
 
@@ -223,18 +229,18 @@
 ```
 Phase 1 (Data Pipeline)
     |
-    ├──→ Phase 2 (SVD)
+    |→ Phase 2 (SVD)
     |
-    ├──→ Phase 3 (NCF)
+    |→ Phase 3 (NCF)
     |
-    └──→ Phase 4 (LightGCN)
+    |→ Phase 4 (LightGCN)
             |
             ▼
     ┌──────────────────┐
     │ Phase 5 (Comparison) │
     └──────────────────┘
             |
-            ├──→ Phase 6 (Backend) ──→ Phase 7 (Frontend)
+            |→ Phase 6 (Backend) → Phase 7 (Frontend)
 ```
 
 **关键路径:** Phase 1 → Phase 4 → Phase 5 → Phase 6 → Phase 7
@@ -267,4 +273,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Updated: 2026-03-22 after Phase 1 planning*
+*Updated: 2026-03-22 after Phase 4 planning*
