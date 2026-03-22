@@ -31,7 +31,7 @@ def initialize_recommender(model_path: Optional[str] = None) -> Recommender:
 
     # Make absolute path from project root
     if not os.path.isabs(model_path):
-        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', '..'))
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
         model_path = os.path.join(project_root, model_path)
 
     if not os.path.exists(model_path):
