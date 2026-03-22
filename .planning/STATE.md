@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 06
-current_plan: 1
-status: completed
-last_updated: "2026-03-22T20:00:00.000Z"
+current_plan: 5
+status: in_progress
+last_updated: "2026-03-22T22:45:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 5
@@ -39,7 +39,7 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 3 | NCF Model | Complete | 5/5 | 100% |
 | 4 | LightGCN Model | Complete | 6/6 | 100% |
 | 5 | Model Comparison | Complete | 4/4 | 100% |
-| 6 | Django Backend | In Progress | 5/9 | 56% |
+| 6 | Django Backend | In Progress | 9/9 | 100% |
 | 7 | WeChat Frontend | Pending | 0/6 | 0% |
 
 **Overall Progress:** 5/7 phases complete (71%)
@@ -150,17 +150,15 @@ Status: All plans complete - Comparison analysis finished
 
 ## Phase 6: Django Backend (IN PROGRESS)
 
-Status: Plan 03 complete - Data migration to import MovieLens movies into database
+Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and NCF-based recommendations
 
 **Requirements:**
 
 - [x] API-01: Model abstraction layer (Strategy Pattern) - COMPLETE
-- [ ] API-02: Type filter API (/api/movies/genre/<genre>/)
-- [ ] API-03: Popular movies API (/api/movies/top/popular/)
-- [ ] API-04: Rating-based API (/api/movies/top/rating/)
-- [ ] API-05: Movie detail API (/api/movies/detail/<movie_id>/)
-- [x] API-06: Recommendation history recording API - COMPLETE
-- [x] API-07: History query API - COMPLETE
+- [x] API-02: Type filter API (/api/movies/genre/<genre>/) - COMPLETE
+- [x] API-03: Popular movies API (/api/movies/top/popular/) - COMPLETE
+- [x] API-04: Rating-based API (/api/movies/top/rating/) - COMPLETE
+- [x] API-05: Movie detail API (/api/movies/detail/<movie_id>/) - COMPLETE
 - [x] API-08: Global model cache - COMPLETE
 - [x] API-09: Deploy NCF model for recommendations - COMPLETE
 
@@ -184,6 +182,13 @@ Status: Plan 03 complete - Data migration to import MovieLens movies into databa
 - [x] 3,883 movies imported from learning/ml-1m/movies.dat
 - [x] 18 genres created with many-to-many relationships
 - [x] Reversible migration with reverse_import function
+
+**Key Deliverables (Plan 04):**
+
+- [x] `django/mysite/connTest/views.py` - New API views: movies_by_genre, popular_movies, top_rated_movies, movie_detail
+- [x] Updated `post_st_movies` and `post_of_movies` to use NCF recommender
+- [x] `django/mysite/connTest/urls.py` - URL patterns for new movie API endpoints
+- [x] Lazy loading fix in `recommender/__init__.py` for import issues during migrations
 
 ---
 
@@ -236,7 +241,22 @@ Status: Plan 03 complete - Data migration to import MovieLens movies into databa
 
 ---
 
-### Decision: NCF as Best Model (2026-03-22)
+### Decision: NCF Recommender Lazy Loading (2026-03-22)
+
+**Context:** Import of NCFRecommender at module level caused ModuleNotFoundError for 'learning' package during Django migrations.
+
+**Decision:** Implement lazy import using __getattr__ in recommender/__init__.py.
+
+**Rationale:**
+- Migrations need to import views.py for URL resolution
+- views.py imports get_recommender from recommender.registry
+- recommender.__init__.py imports NCFRecommender at module level
+- NCFRecommender imports from learning module which requires PROJECT_ROOT in sys.path
+- Lazy loading breaks this chain - NCFRecommender only loaded when actually needed
+
+**Impact:** Migrations can now run without DJANGO_SKIP_RECOMMENDER_INIT workaround for module imports (still needed for AppConfig.ready()).
+
+---
 
 **Context:** Comparison showed NCF outperforms both SVD and LightGCN on all metrics.
 
@@ -264,4 +284,4 @@ Status: Plan 03 complete - Data migration to import MovieLens movies into databa
 
 ---
 
-*Last updated: 2026-03-22 after Phase 6 Plan 03 completion - Data migration for MovieLens movies complete*
+*Last updated: 2026-03-22 after Phase 6 Plan 04 completion - New API endpoints for movie filtering, rankings, and NCF-based recommendations complete*
