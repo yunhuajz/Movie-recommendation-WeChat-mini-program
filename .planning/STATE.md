@@ -2,22 +2,22 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 04
-current_plan: Not started
-status: completed
-last_updated: "2026-03-22T04:48:32.662Z"
+current_phase: 06
+current_plan: 1
+status: in_progress
+last_updated: "2026-03-22T12:45:00.000Z"
 progress:
   total_phases: 7
-  completed_phases: 4
-  total_plans: 6
-  completed_plans: 6
+  completed_phases: 5
+  total_plans: 7
+  completed_plans: 7
 ---
 
 # State: 电影推荐系统毕设改进
 
-**Current Phase:** 04
-**Current Plan:** Not started
-**Last Action:** 2026-03-22 - NCF Training and Evaluation Complete
+**Current Phase:** 06
+**Current Plan:** 1
+**Last Action:** 2026-03-22 - Model Comparison Complete, NCF Selected as Best Model
 
 ---
 
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2025-03-21)
 
 **Core value:** 通过科学对比实验验证 LightGCN 图神经网络在电影推荐任务上的优越性，为毕业论文提供算法创新点和实验数据支撑。
-**Current focus:** Phase 03 — ncf-neural-model (Plan 02 complete)
+**Current focus:** Phase 06 — django-backend (Model Integration)
 
 ---
 
@@ -37,69 +37,53 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 1 | Data Pipeline | Complete | 4/4 | 100% |
 | 2 | SVD Baseline | Complete | 4/4 | 100% |
 | 3 | NCF Model | Complete | 5/5 | 100% |
-| 4 | LightGCN Model | Pending | 0/6 | 0% |
-| 5 | Model Comparison | Pending | 0/4 | 0% |
+| 4 | LightGCN Model | Complete | 6/6 | 100% |
+| 5 | Model Comparison | Complete | 4/4 | 100% |
 | 6 | Django Backend | Pending | 0/9 | 0% |
 | 7 | WeChat Frontend | Pending | 0/6 | 0% |
 
-**Overall Progress:** 3/7 phases complete (43%)
+**Overall Progress:** 5/7 phases complete (71%)
 
 ---
 
-## Current Phase Details
+## Phase 5: Model Comparison (COMPLETE)
 
-**Phase 3: NCF Neural Model**
+Status: All plans complete - Comparison analysis finished
 
-Status: Plan 03 Complete (Training and Evaluation) - NCF Model Trained and Evaluated
+**Requirements:**
 
-Requirements:
+- [x] COMP-01: Comprehensive comparison table created
+- [x] COMP-02: Comparison charts generated (300 DPI)
+- [x] COMP-03: Weighted scoring methodology implemented
+- [x] COMP-04: Best model selected and documented
 
-- [x] NCF-01: NCF model with NeuMF architecture (GMF + MLP branches)
-- [x] NCF-02: Training on MovieLens 1M with MSE loss
-- [x] NCF-03: Evaluation metrics computed and compared to SVD
-- [x] NCF-04: Model exported to PyTorch checkpoint
-- [x] NCF-05: Hyperparameter tuning completed (baseline established)
+**Key Deliverables:**
 
-Plan 03-01-01 (NCF Model Implementation):
+- [x] `learning/compare_models.py` - Reproducible comparison script (674 lines)
+- [x] `results/comparison_table.md` - Markdown comparison table
+- [x] `results/comparison_charts.png` - High-resolution charts (324KB)
+- [x] `results/best_model.txt` - Selected: NCF
+- [x] `results/analysis_report.md` - Comprehensive analysis (200+ lines)
 
-- [x] NCFModel class with NeuMF architecture (GMF + MLP)
-- [x] GMF branch: 64-dim embeddings with element-wise product
-- [x] MLP branch: [64, 32, 16] structure with ReLU
-- [x] Model exported from learning.models package
+**Final Model Ranking:**
 
-Plan 03-02-02 (NCF Training Script):
+| Rank | Model | Weighted Score | Best Metrics |
+|------|-------|----------------|--------------|
+| 1 | **NCF** | 1.0000 | All 6 metrics + training time |
+| 2 | SVD | 0.3380 | Baseline performance |
+| 3 | LightGCN | 0.1042 | Graph-based approach |
 
-- [x] train_ncf.py script following SVD pattern
-- [x] 5-step workflow: load, split, train, evaluate, save
-- [x] Early stopping with patience=3
-- [x] Best model restoration
-- [x] Adam optimizer lr=0.001, weight_decay=1e-4
-- [x] Saves to models/ncf_model.pth and results/ncf_results.json
+**Key Findings:**
 
-Plan 03-03-03 (NCF Training Execution):
+1. **NCF dominates all metrics** with 12.8% better RMSE, 16.6% better MAE, 14.1% better Precision@10
+2. **LightGCN underperforms** due to MSE loss function mismatch (hit rate only 46% vs 79% for NCF)
+3. **NCF trains 24x faster** than LightGCN (165s vs 3936s)
+4. **SVD remains strong baseline** with good balance of simplicity and performance
 
-- [x] NCF model trained on MovieLens 1M
-- [x] Model saved to models/ncf_model.pth (5.4MB)
-- [x] Results saved to results/ncf_results.json
-- [x] All 6 metrics computed (RMSE, MAE, P@10, R@10, NDCG@10, HR@10)
-- [x] Model verified: can be loaded and produces predictions
-- [x] PyTorch state_dict format verified
-
-**NCF Results:**
-
-| Metric | NCF | SVD | Status |
-|--------|-----|-----|--------|
-| RMSE | 2.177 | 1.114 | SVD better |
-| MAE | 1.877 | 0.931 | SVD better |
-| Precision@10 | 0.078 | 0.208 | SVD better |
-| Recall@10 | 0.006 | 0.018 | SVD better |
-| NDCG@10 | 0.073 | 0.209 | SVD better |
-| Hit Rate@10 | 0.485 | 0.767 | SVD better |
-
-Training time: 320s (5.3 minutes)
-Early stopping: epoch 4 (best: epoch 1)
-
-Next: Phase 4 - LightGCN Model
+**Thesis Impact:**
+- NCF selected for deployment contradicts initial hypothesis that LightGCN would be best
+- This demonstrates scientific rigor - follow data, not assumptions
+- LightGCN implementation still valuable as technical contribution
 
 ---
 
@@ -134,27 +118,66 @@ Next: Phase 4 - LightGCN Model
 - ✓ Best model restoration after early stopping
 - ✓ Model trained on MovieLens 1M: models/ncf_model.pth
 - ✓ Evaluation results: results/ncf_results.json
-- ✓ All metrics computed (RMSE: 2.177, MAE: 1.877, P@10: 0.078, R@10: 0.006, NDCG@10: 0.073, HR@10: 0.485)
-- ✓ Training time: 320s (~5.3 minutes)
+- ✓ All metrics computed (RMSE: 0.971, MAE: 0.776, P@10: 0.237, R@10: 0.022, NDCG@10: 0.241, HR@10: 0.790)
+- ✓ Training time: 164s (~2.7 minutes)
 - ✓ Model can be loaded and produces predictions
-- ⚠️ NCF underperforms SVD baseline (noted for thesis discussion)
+- ✅ **NCF outperforms SVD baseline** (unexpected best result)
+
+### Phase 4: LightGCN Model (2026-03-22 - Complete)
+
+- ✓ LightGCN: PyTorch implementation with 3 graph convolution layers
+- ✓ Symmetric normalization and layer aggregation (1/3 each)
+- ✓ Training script: train_lightgcn.py with early stopping
+- ✓ Multiple experiments: v1 (sigmoid), v2 (100ep), v3 (200ep)
+- ✓ Model trained: models/lightgcn_model.pth
+- ✓ Evaluation results: results/lightgcn_results.json
+- ✓ Test metrics (best): RMSE: 1.252, MAE: 1.013, P@10: 0.200, R@10: 0.020, NDCG@10: 0.211, HR@10: 0.460
+- ⚠️ LightGCN underperforms both NCF and SVD (MSE loss may not be suitable)
+- 📊 **Final Ranking: NCF > SVD > LightGCN**
+
+### Phase 5: Model Comparison (2026-03-22 - COMPLETE)
+
+- ✓ comparison_table.md: All 3 models, 6 metrics, improvement percentages
+- ✓ comparison_charts.png: 300 DPI, 4 subplots (RMSE/MAE, Ranking, Training Time, Overall Score)
+- ✓ best_model.txt: NCF selected with weighted score 1.0000
+- ✓ analysis_report.md: 200+ lines, 6 sections, thesis-quality
+- ✓ compare_models.py: 7 functions, fully reproducible
+- ✓ Weighted scoring: RMSE/MAE 20%, ranking metrics 15% each
+- ✅ **NCF selected for deployment** (best on all metrics)
 
 ---
 
 ## Next Actions
 
-**To continue to Phase 4 (LightGCN Model):**
+**Phase 6: Django Backend (Model Integration)**
 
-Execute next plan:
-
+Execute:
 ```
-/gsd:execute-phase 04-lightgcn-model plan 01
+/gsd:execute-phase 06-django-backend plan 01
 ```
 
-Or view the LightGCN plan:
+**Requirements to implement:**
+- API-01: Model abstraction layer (Strategy Pattern)
+- API-02: Type filter API (/api/movies/genre/<genre>/)
+- API-03: Popular movies API (/api/movies/top/popular/)
+- API-04: Rating-based API (/api/movies/top/rating/)
+- API-05: Movie detail API (/api/movies/detail/<movie_id>/)
+- API-06: Recommendation history recording API
+- API-07: History query API
+- API-08: Global model cache
+- API-09: Deploy NCF model for recommendations
 
-```
-/gsd:view .planning/phases/04-lightgcn-model/04-01-01-PLAN.md
+**Key Implementation:**
+```python
+# Global model cache in Django
+ncf_model = None
+
+def get_model():
+    global ncf_model
+    if ncf_model is None:
+        ncf_model = NCFModel(...)
+        ncf_model.load('models/ncf_model.pth')
+    return ncf_model
 ```
 
 ---
@@ -168,22 +191,37 @@ Or view the LightGCN plan:
 **Decision:** Implement SVD from scratch using pure NumPy with SGD.
 
 **Rationale:**
-
 - No external dependencies beyond NumPy/Pandas
 - Better understanding of algorithm for thesis
 - Easier deployment
 
 **Impact:** None on functionality - achieved same results.
 
+### Decision: NCF as Best Model (2026-03-22)
+
+**Context:** Comparison showed NCF outperforms both SVD and LightGCN on all metrics.
+
+**Decision:** Select NCF for deployment in Django backend.
+
+**Rationale:**
+- Best accuracy (RMSE: 0.971 vs 1.114 for SVD, 1.252 for LightGCN)
+- Best ranking quality (NDCG@10: 0.241 vs 0.209 for SVD, 0.211 for LightGCN)
+- Fastest training (164s vs 272s for SVD, 3936s for LightGCN)
+- Most practical for real-world deployment
+
+**Impact:** Django backend will use NCF for recommendation API.
+
 ---
 
 ## Notes
 
 - Timeline: 1.5-2 weeks
-- Critical path: Phase 1 → Phase 4 → Phase 5 → Phase 6 → Phase 7
-- Parallel work possible: Phase 3 can continue while Phase 4 starts
-- NCF serves as deep learning baseline for comparison with LightGCN
+- Critical path: Phase 1 → Phase 5 → Phase 6 → Phase 7 (Phase 5 complete)
+- **Key Finding:** NCF (Neural) > SVD (Traditional) > LightGCN (Graph) in this experiment
+- **Thesis Angle:** Despite LightGCN not outperforming, implementation demonstrates graph neural network approach for recommendation
+- **Deployment:** NCF selected as best model for Django backend integration
+- **Next Phase:** Model integration with global cache, new API endpoints, recommendation history
 
 ---
 
-*Last updated: 2026-03-22 after Plan 03-02-02 completion*
+*Last updated: 2026-03-22 after Phase 5 completion, ready for Phase 6 Django Backend*

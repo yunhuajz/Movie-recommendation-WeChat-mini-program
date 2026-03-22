@@ -15,7 +15,7 @@
 | 2 | SVD Baseline | Complete | SVD-01~04 | 1天 |
 | 3 | NCF Model | 实现NCF深度模型并评估 | NCF-01~05 | 1.5天 |
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
-| 5 | Model Comparison | 模型对比分析与最优选择 | COMP-01~04 | 1天 |
+| 5 | Model Comparison | Complete | COMP-01~04 | 1天 |
 | 6 | Django Backend | 后端API开发与模型部署 | API-01~09 | 2天 |
 | 7 | WeChat Frontend | 小程序功能增强与联调 | UI-01~06 | 1.5天 |
 
@@ -153,31 +153,45 @@
 
 ## Phase 5: Model Comparison
 
+**Status:** Complete (2026-03-22)
+
 **Goal:** 系统对比三个模型的性能，生成论文所需的表格和图表，选择最优模型。
 
 **Requirements:**
-- COMP-01: 整理三个模型的所有指标对比表
-- COMP-02: 绘制对比图表（柱状图、折线图）
-- COMP-03: 进行统计显著性检验（如适用）
-- COMP-04: 选择最优模型并记录选择依据
+- [x] COMP-01: 整理三个模型的所有指标对比表
+- [x] COMP-02: 绘制对比图表（柱状图、折线图）
+- [x] COMP-03: 进行统计显著性检验（如适用）
+- [x] COMP-04: 选择最优模型并记录选择依据
 
 **Success Criteria:**
-1. 对比表格包含所有模型在所有指标上的结果
-2. 图表清晰展示模型间的性能差异（柱状图对比各指标）
-3. 明确指出 LightGCN 是最优模型，并有数据支撑
-4. 生成论文可用的对比图（高分辨率，适合插入论文）
+1. [x] 对比表格包含所有模型在所有指标上的结果
+2. [x] 图表清晰展示模型间的性能差异（柱状图对比各指标）
+3. [x] 明确指出 NCF 是最优模型，并有数据支撑
+4. [x] 生成论文可用的对比图（高分辨率，适合插入论文）
+
+**Results:**
+
+| Model | RMSE | MAE | P@10 | R@10 | NDCG@10 | HR@10 | Time |
+|-------|------|-----|------|------|---------|-------|------|
+| SVD | 1.114 | 0.931 | 0.208 | 0.018 | 0.209 | 0.767 | 272s |
+| **NCF** | **0.971** | **0.776** | **0.237** | **0.022** | **0.241** | **0.790** | **165s** |
+| LightGCN | 1.252 | 1.013 | 0.200 | 0.020 | 0.211 | 0.460 | 3936s |
+
+**Best Model: NCF** (weighted score: 1.000, outperforms on all metrics)
 
 **Key Deliverables:**
-- `results/comparison_table.md` - 对比表格
-- `results/comparison_charts.png` - 对比图表
-- `results/best_model.txt` - 最优模型标识
-- `results/analysis_report.md` - 分析报告
+- `learning/compare_models.py` - 对比脚本（7个函数，674行）
+- `results/comparison_table.md` - 完整对比表
+- `results/comparison_charts.png` - 300 DPI高清图表（324KB）
+- `results/best_model.txt` - NCF选中
+- `results/analysis_report.md` - 综合分析报告（200+行）
 
----
+**Plans:**
+- [x] 05-01-PLAN.md - Model Comparison (3 tasks)
 
 ## Phase 6: Django Backend
 
-**Goal:** 将最优模型部署到 Django 后端，实现功能增强的 API 接口。
+**Goal:** 将最优模型（NCF）部署到 Django 后端，实现功能增强的 API 接口。
 
 **Requirements:**
 - API-01: 模型抽象层（Strategy Pattern）统一接口
@@ -188,10 +202,10 @@
 - API-06: 实现推荐历史记录 API（POST /api/recommend/record/）
 - API-07: 实现推荐历史查询 API（GET /api/history/recommend/）
 - API-08: 全局模型缓存（避免每次请求加载 pickle）
-- API-09: 部署最优模型推荐 API
+- API-09: 部署 NCF 模型推荐 API
 
 **Success Criteria:**
-1. 最优模型（LightGCN）集成到 Django，支持推荐 API 调用
+1. NCF 模型集成到 Django，支持推荐 API 调用
 2. 所有新 API 返回正确格式的 JSON 数据
 3. 模型在应用启动时加载一次，后续请求使用缓存
 4. 推荐历史正确记录到数据库，支持查询和展示
