@@ -110,18 +110,9 @@
 - `results/ncf_results.json` - 评估结果
 
 **Plans:**
-- [ ] 03-01-01-PLAN.md - NCF Model Implementation (Wave 1, 2 tasks)
-  - Task 1: Implement NCFModel class with NeuMF architecture (GMF + MLP branches)
-  - Task 2: Add NCFModel to models package __init__.py
-- [ ] 03-02-02-PLAN.md - Training Script and Interface (Wave 2, 3 tasks)
-  - Task 1: Create NCF training script following SVD pattern
-  - Task 2: Implement NCFModel.fit() with early stopping (patience=3, Adam lr=0.001)
-  - Task 3: Implement remaining interface methods (predict, evaluate, save, load)
-- [ ] 03-03-03-PLAN.md - Evaluation and Export (Wave 3, 4 tasks)
-  - Task 1: Run NCF training script
-  - Task 2: Verify model export format and loading
-  - Task 3: Verify evaluation results against SVD baseline
-  - Task 4: Verify PyTorch state_dict format
+- [x] 03-01-01-PLAN.md - NCF Model Implementation (Wave 1, 2 tasks)
+- [x] 03-02-02-PLAN.md - Training Script and Interface (Wave 2, 3 tasks)
+- [x] 03-03-03-PLAN.md - Evaluation and Export (Wave 3, 4 tasks)
 
 ---
 
@@ -211,10 +202,19 @@
 4. 推荐历史正确记录到数据库，支持查询和展示
 
 **Key Deliverables:**
-- `django/mysite/connTest/models.py` - 推荐历史模型
-- `django/mysite/connTest/recommender/` - 推荐器模块
-- `django/mysite/connTest/views.py` - API视图更新
-- `django/mysite/connTest/urls.py` - URL路由更新
+- `django/mysite/connTest/models.py` - Movie, Genre, RecommendationHistory models
+- `django/mysite/connTest/recommender/` - Recommender module with Strategy Pattern
+- `django/mysite/connTest/utils.py` - API response utilities
+- `django/mysite/connTest/views.py` - API views (movies, rankings, history)
+- `django/mysite/connTest/urls.py` - URL routing for new endpoints
+- `django/mysite/connTest/migrations/` - Data migration for MovieLens import
+
+**Plans:**
+- [ ] 06-01-PLAN.md - Model Abstraction Layer (API-01, API-08, API-09)
+- [ ] 06-02-PLAN.md - Django Models (API-06, API-07)
+- [ ] 06-03-PLAN.md - MovieLens Data Migration
+- [ ] 06-04-PLAN.md - API Endpoints (API-02, API-03, API-04, API-05)
+- [ ] 06-05-PLAN.md - Recommendation History API (API-06, API-07)
 
 ---
 
@@ -295,4 +295,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Updated: 2026-03-22 after Phase 3 planning*
+*Updated: 2026-03-22 after Phase 6 planning*
