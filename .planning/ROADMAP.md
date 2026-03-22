@@ -109,6 +109,20 @@
 - `models/ncf_model.pth` - 导出模型
 - `results/ncf_results.json` - 评估结果
 
+**Plans:**
+- [ ] 03-01-01-PLAN.md - NCF Model Implementation (Wave 1, 2 tasks)
+  - Task 1: Implement NCFModel class with NeuMF architecture (GMF + MLP branches)
+  - Task 2: Add NCFModel to models package __init__.py
+- [ ] 03-02-02-PLAN.md - Training Script and Interface (Wave 2, 3 tasks)
+  - Task 1: Create NCF training script following SVD pattern
+  - Task 2: Implement NCFModel.fit() with early stopping (patience=3, Adam lr=0.001)
+  - Task 3: Implement remaining interface methods (predict, evaluate, save, load)
+- [ ] 03-03-03-PLAN.md - Evaluation and Export (Wave 3, 4 tasks)
+  - Task 1: Run NCF training script
+  - Task 2: Verify model export format and loading
+  - Task 3: Verify evaluation results against SVD baseline
+  - Task 4: Verify PyTorch state_dict format
+
 ---
 
 ## Phase 4: LightGCN Model
@@ -134,12 +148,6 @@
 - `learning/train_lightgcn.py` - 训练脚本
 - `models/lightgcn_model.pth` - 导出模型
 - `results/lightgcn_results.json` - 评估结果
-
-**Plans:**
-- [x] 04-PLAN.md - LightGCN Model Implementation (1 wave, 3 tasks)
-  - Task 1: Implement LightGCN model class with 3 layers, symmetric normalization, layer aggregation
-  - Task 2: Create training script with early stopping (patience=20, monitor val RMSE)
-  - Task 3: Update models __init__.py to export LightGCN
 
 ---
 
@@ -273,4 +281,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Updated: 2026-03-22 after Phase 4 planning*
+*Updated: 2026-03-22 after Phase 3 planning*
