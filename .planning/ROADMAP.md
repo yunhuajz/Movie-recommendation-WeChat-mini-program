@@ -232,7 +232,7 @@
 
 **Success Criteria:**
 1. 首页可以选择电影类型进行筛选
-2. 推荐结果下方显示"基于 LightGCN 模型推荐"
+2. 推荐结果下方显示"基于 NCF 模型推荐"
 3. 排行榜页面有两个 Tab：热门榜（评分人数最多）和评分榜（平均分最高）
 4. 点击电影进入详情页，显示电影信息和评分统计
 5. 推荐历史页面显示历史记录，带模型标签（不同颜色区分）
@@ -243,6 +243,14 @@
 - `wechatdevs/pages/detail/` - 详情页面
 - `wechatdevs/pages/history/` - 历史页面
 - `wechatdevs/app.json` - 路由配置更新
+
+**Plans:**
+5 plans created
+- [ ] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
+- [ ] 07-02-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
+- [ ] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
+- [ ] 07-04-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 3, 4 tasks) - covers UI-04
+- [ ] 07-05-PLAN.md - History Page: Recommendation History with Model Tags (Wave 3, 4 tasks) - covers UI-05, UI-06
 
 ---
 
@@ -295,4 +303,4 @@ Phase 1 (Data Pipeline)
 ---
 
 *Roadmap created: 2025-03-21*
-*Updated: 2026-03-22 after Phase 6 Plan 05 completion*
+*Updated: 2026-03-23 after Phase 7 Planning Complete*
