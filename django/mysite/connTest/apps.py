@@ -17,6 +17,11 @@ class ConntestConfig(AppConfig):
         per-request loading overhead.
         """
         import os
+
+        # Skip recommender initialization during migrations
+        if os.environ.get('DJANGO_SKIP_RECOMMENDER_INIT'):
+            return
+
         from .recommender.registry import initialize_recommender
 
         # Get model path from environment or use default
