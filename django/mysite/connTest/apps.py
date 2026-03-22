@@ -22,6 +22,7 @@ class ConntestConfig(AppConfig):
         if os.environ.get('DJANGO_SKIP_RECOMMENDER_INIT'):
             return
 
+        # Import here to avoid loading at module level when skipped
         from .recommender.registry import initialize_recommender
 
         # Get model path from environment or use default
