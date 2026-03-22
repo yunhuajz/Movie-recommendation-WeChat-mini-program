@@ -1,3 +1,4 @@
+"""Django views for movie recommendation API."""
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -5,6 +6,40 @@ from . import my_data
 import os
 from django.conf import settings
 import json
+
+# Import recommender and API utilities
+from .recommender.registry import get_recommender
+from .utils import api_response, api_error, paginated_response
+
+# New API imports
+import pandas as pd
+from django.db.models import Count, Avg, Q
+from django.core.paginator import Paginator
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
+from .models import Movie, RecommendationHistory
+
+# Cache for ratings data (loaded once per process)
+_ratings_df = None
+
+
+def _get_ratings_df():
+    """Load ratings data for aggregation queries."""
+    global _ratings_df
+    if _ratings_df is None:
+        ratings_path = os.path.join(settings.PROJECT_ROOT, '..', '..', 'learning', 'ml-1m', 'ratings.dat')
+        if os.path.exists(ratings_path):
+            # ratings.dat format: UserID::MovieID::Rating::Timestamp
+            _ratings_df = pd.read_csv(
+                ratings_path,
+                sep='::',
+                engine='python',
+                names=['UserID', 'MovieID', 'Rating', 'Timestamp'],
+                encoding='latin-1'
+            )
+        else:
+            _ratings_df = pd.DataFrame()
+    return _ratings_df
 
 
 def index(request):
@@ -37,6 +72,7 @@ def get_rand_movies(request):
     results = json.dumps(results)
     return HttpResponse(results)
 
+
 def get_this_movie(request):
     movie_id = request.POST['movie_id']
     movie_id = int(movie_id)
@@ -50,42 +86,280 @@ def get_this_movie(request):
     results = json.dumps(results)
     return HttpResponse(results)
 
+
 def post_st_movies(request):
-    movie_id = request.POST['movie_id']
-    movie_id = int(movie_id)
-    st_movies_list = my_data.recommend_same_type_movie(settings.PROJECT_ROOT,movie_id)
+    """POST /post_st_movies/
+
+    Same-type movie recommendation using NCF model.
+    Returns movies similar to the given movie (content-based).
+
+    Request: POST with movie_id parameter
+    Response: JSON with 5 recommended movies
+    """
+    if request.method != 'POST':
+        return api_error("Method not allowed", status=405)
+
+    try:
+        movie_id = int(request.POST.get('movie_id'))
+    except (ValueError, TypeError):
+        return api_error("movie_id must be an integer", status=400)
+
+    try:
+        recommender = get_recommender()
+        recommendations = recommender.recommend_similar_movies(movie_id, top_k=5)
+    except Exception as e:
+        return api_error(f"Recommendation failed: {str(e)}", status=500)
+
+    if not recommendations:
+        return api_error(f"No recommendations found for movie: {movie_id}", status=404)
+
+    # Format response to match legacy format for backward compatibility
     results = {}
-    for i in range(5):
-        result = {}
-        result['movie_id'] = st_movies_list[i][0]
-        result['movie_name'] = st_movies_list[i][1]
-        result['movie_genres'] = st_movies_list[i][2]
+    for i, rec in enumerate(recommendations[:5]):
+        result = {
+            'movie_id': rec['movie_id'],
+            'movie_name': rec['title'],
+            'movie_genres': '|'.join(rec['genres']) if rec['genres'] else ''
+        }
         results[str(i)] = result
-    results = json.dumps(results)
-    return HttpResponse(results)
+
+    return api_response(data=results)
 
 
 def post_of_movies(request):
-    movie_id = request.POST['movie_id']
-    movie_id = int(movie_id)
-    of_movies_list = my_data.recommend_other_favorite_movie(settings.PROJECT_ROOT,movie_id)
+    """POST /post_of_movies/
+
+    User-based movie recommendation using NCF model.
+    Returns movies that users who liked this movie would also like.
+
+    Request: POST with movie_id parameter
+    Response: JSON with 5 recommended movies
+    """
+    if request.method != 'POST':
+        return api_error("Method not allowed", status=405)
+
+    try:
+        movie_id = int(request.POST.get('movie_id'))
+    except (ValueError, TypeError):
+        return api_error("movie_id must be an integer", status=400)
+
+    try:
+        recommender = get_recommender()
+        recommendations = recommender.recommend_for_movie(movie_id, top_k=5)
+    except Exception as e:
+        return api_error(f"Recommendation failed: {str(e)}", status=500)
+
+    if not recommendations:
+        return api_error(f"No recommendations found for movie: {movie_id}", status=404)
+
+    # Format response to match legacy format for backward compatibility
     results = {}
-    for i in range(5):
-        result = {}
-        result['movie_id'] = of_movies_list[i][0]
-        result['movie_name'] = of_movies_list[i][1]
-        result['movie_genres'] = of_movies_list[i][2]
+    for i, rec in enumerate(recommendations[:5]):
+        result = {
+            'movie_id': rec['movie_id'],
+            'movie_name': rec['title'],
+            'movie_genres': '|'.join(rec['genres']) if rec['genres'] else ''
+        }
         results[str(i)] = result
-    results = json.dumps(results)
-    return HttpResponse(results)
+
+    return api_response(data=results)
 
 
+# =============================================================================
+# New API endpoints for Phase 6
+# =============================================================================
+
+
+@require_http_methods(["GET"])
+def movies_by_genre(request, genre):
+    """GET /api/movies/genre/<genre>/
+
+    Filter movies by genre name (case-insensitive).
+    Supports pagination via ?page=1&limit=20
+    """
+    page = int(request.GET.get('page', 1))
+    limit = int(request.GET.get('limit', 20))
+
+    # Validate pagination params
+    if page < 1:
+        return api_error("Page must be >= 1", status=400)
+    if limit < 1 or limit > 100:
+        return api_error("Limit must be between 1 and 100", status=400)
+
+    # Filter movies by genre (case-insensitive)
+    movies = Movie.objects.filter(genres__name__iexact=genre)
+
+    if not movies.exists():
+        return api_error(f"No movies found for genre: {genre}", status=404)
+
+    paginator = Paginator(movies, limit)
+
+    try:
+        page_obj = paginator.page(page)
+    except Exception:
+        return api_error("Invalid page number", status=400)
+
+    data = [movie.to_dict() for movie in page_obj.object_list]
+
+    return paginated_response(
+        data=data,
+        page=page,
+        limit=limit,
+        total=paginator.count
+    )
+
+
+@require_http_methods(["GET"])
+def popular_movies(request):
+    """GET /api/movies/top/popular/
+
+    Get popular movies ranked by number of ratings received.
+    Supports pagination via ?page=1&limit=20
+    """
+    page = int(request.GET.get('page', 1))
+    limit = int(request.GET.get('limit', 20))
+
+    if page < 1:
+        return api_error("Page must be >= 1", status=400)
+    if limit < 1 or limit > 100:
+        return api_error("Limit must be between 1 and 100", status=400)
+
+    ratings_df = _get_ratings_df()
+
+    if ratings_df.empty:
+        return api_error("Ratings data not available", status=500)
+
+    # Count ratings per movie and sort descending
+    rating_counts = ratings_df.groupby('MovieID').size().reset_index(name='rating_count')
+    rating_counts = rating_counts.sort_values('rating_count', ascending=False)
+
+    # Get movie IDs for this page
+    start_idx = (page - 1) * limit
+    end_idx = start_idx + limit
+    page_movie_ids = rating_counts.iloc[start_idx:end_idx]['MovieID'].tolist()
+
+    # Fetch movies from database
+    movies = Movie.objects.filter(movie_id__in=page_movie_ids)
+    movie_dict = {m.movie_id: m for m in movies}
+
+    # Build response preserving order and adding rating count
+    data = []
+    for _, row in rating_counts.iloc[start_idx:end_idx].iterrows():
+        movie_id = row['MovieID']
+        if movie_id in movie_dict:
+            movie_data = movie_dict[movie_id].to_dict()
+            movie_data['rating_count'] = int(row['rating_count'])
+            data.append(movie_data)
+
+    total = len(rating_counts)
+
+    return paginated_response(
+        data=data,
+        page=page,
+        limit=limit,
+        total=total
+    )
+
+
+@require_http_methods(["GET"])
+def top_rated_movies(request):
+    """GET /api/movies/top/rating/
+
+    Get top-rated movies by average rating (minimum 50 ratings).
+    Supports pagination via ?page=1&limit=20
+    """
+    page = int(request.GET.get('page', 1))
+    limit = int(request.GET.get('limit', 20))
+
+    if page < 1:
+        return api_error("Page must be >= 1", status=400)
+    if limit < 1 or limit > 100:
+        return api_error("Limit must be between 1 and 100", status=400)
+
+    ratings_df = _get_ratings_df()
+
+    if ratings_df.empty:
+        return api_error("Ratings data not available", status=500)
+
+    # Calculate average rating and count per movie
+    movie_stats = ratings_df.groupby('MovieID').agg({
+        'Rating': ['mean', 'count']
+    }).reset_index()
+    movie_stats.columns = ['MovieID', 'avg_rating', 'rating_count']
+
+    # Filter movies with at least 50 ratings
+    movie_stats = movie_stats[movie_stats['rating_count'] >= 50]
+
+    # Sort by average rating descending
+    movie_stats = movie_stats.sort_values('avg_rating', ascending=False)
+
+    # Get movie IDs for this page
+    start_idx = (page - 1) * limit
+    end_idx = start_idx + limit
+    page_movie_ids = movie_stats.iloc[start_idx:end_idx]['MovieID'].tolist()
+
+    # Fetch movies from database
+    movies = Movie.objects.filter(movie_id__in=page_movie_ids)
+    movie_dict = {m.movie_id: m for m in movies}
+
+    # Build response preserving order and adding stats
+    data = []
+    for _, row in movie_stats.iloc[start_idx:end_idx].iterrows():
+        movie_id = row['MovieID']
+        if movie_id in movie_dict:
+            movie_data = movie_dict[movie_id].to_dict()
+            movie_data['avg_rating'] = round(float(row['avg_rating']), 2)
+            movie_data['rating_count'] = int(row['rating_count'])
+            data.append(movie_data)
+
+    total = len(movie_stats)
+
+    return paginated_response(
+        data=data,
+        page=page,
+        limit=limit,
+        total=total
+    )
+
+
+@require_http_methods(["GET"])
+def movie_detail(request, movie_id):
+    """GET /api/movies/detail/<movie_id>/
+
+    Get detailed information about a specific movie.
+    """
+    try:
+        movie = Movie.objects.get(pk=movie_id)
+    except Movie.DoesNotExist:
+        return api_error(f"Movie not found: {movie_id}", status=404)
+
+    # Get rating statistics from ratings data
+    ratings_df = _get_ratings_df()
+    movie_ratings = ratings_df[ratings_df['MovieID'] == movie_id]
+
+    data = movie.to_dict(include_genres=True)
+
+    if not movie_ratings.empty:
+        data['rating_stats'] = {
+            'avg_rating': round(float(movie_ratings['Rating'].mean()), 2),
+            'rating_count': int(len(movie_ratings)),
+            'rating_distribution': {
+                '1': int((movie_ratings['Rating'] == 1).sum()),
+                '2': int((movie_ratings['Rating'] == 2).sum()),
+                '3': int((movie_ratings['Rating'] == 3).sum()),
+                '4': int((movie_ratings['Rating'] == 4).sum()),
+                '5': int((movie_ratings['Rating'] == 5).sum()),
+            }
+        }
+    else:
+        data['rating_stats'] = None
+
+    return api_response(data=data)
+
+
+# =============================================================================
 # Recommendation History API endpoints
-import uuid
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-from .models import RecommendationHistory, Movie
-from .utils import api_response, api_error, paginated_response
+# =============================================================================
 
 
 @csrf_exempt
@@ -217,7 +491,6 @@ def get_recommendation_history(request):
         )
 
     # Apply pagination
-    from django.core.paginator import Paginator
     paginator = Paginator(history_queryset, limit)
 
     try:
