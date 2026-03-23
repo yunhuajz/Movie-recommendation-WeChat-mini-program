@@ -23,7 +23,7 @@
       </radio-group>
     </view>
     <!--电影信息容器-->
-    <view class="movie-container" wx:for="{{[0,1,2,3,4]}}" wx:key="*this" hover-class='hover_list' data-movie_id="{{movies[index].movie_id}}" bindtap="recommend_movies">
+    <view class="movie-container" wx:for="{{[0,1,2,3,4]}}" wx:key="*this" wx:if="{{movies && movies[index]}}" hover-class='hover_list' data-movie_id="{{movies[index].movie_id}}" bindtap="recommend_movies">
       <text>Top {{index+1}}</text>
       <!--电影名称-->
       <view class="movie-name-container">
