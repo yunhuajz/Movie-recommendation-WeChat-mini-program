@@ -61,7 +61,7 @@
 - [ ] **UI-02**: 首页显示当前使用的模型名称
 - [ ] **UI-03**: 新增排行榜页面（热门榜 + 评分榜）
 - [ ] **UI-04**: 新增电影详情页面
-- [ ] **UI-05**: 新增推荐历史页面
+- [x] **UI-05**: 新增推荐历史页面
 - [ ] **UI-06**: 推荐历史显示使用的模型标签
 
 ## v2 Requirements (Deferred)
@@ -125,7 +125,7 @@
 | UI-02 | Phase 7 | Pending |
 | UI-03 | Phase 7 | Pending |
 | UI-04 | Phase 7 | Pending |
-| UI-05 | Phase 7 | Pending |
+| UI-05 | Phase 7 | Complete |
 | UI-06 | Phase 7 | Pending |
 
 **Coverage:**
