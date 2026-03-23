@@ -1,5 +1,5 @@
 // pages/rank/rank.js
-const API_BASE_URL = 'http://127.0.0.1:8000/connTest';
+const app = getApp();
 
 Page({
   data: {
@@ -51,7 +51,7 @@ Page({
     this.setData({ loadingPopular: true });
 
     wx.request({
-      url: API_BASE_URL + '/api/movies/top/popular/?page=1&limit=20',
+      url: app.globalData.apiBaseUrl + '/api/movies/top/popular/?page=1&limit=20',
       method: 'get',
       header: { 'content-type': 'application/json' },
       success: function(res) {
@@ -86,7 +86,7 @@ Page({
     this.setData({ loadingTopRated: true });
 
     wx.request({
-      url: API_BASE_URL + '/api/movies/top/rating/?page=1&limit=20',
+      url: app.globalData.apiBaseUrl + '/api/movies/top/rating/?page=1&limit=20',
       method: 'get',
       header: { 'content-type': 'application/json' },
       success: function(res) {
