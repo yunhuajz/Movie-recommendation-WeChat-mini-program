@@ -64,7 +64,7 @@ def index(request):
 def get_rand_movies(request):
     """Get 5 random movies from database."""
     from random import sample
-    all_movies = list(Movie.objects.all())
+    all_movies = list(Movie.objects.prefetch_related('genres').all())
     if len(all_movies) < 5:
         return api_error("Not enough movies in database", status=500)
 
@@ -90,7 +90,7 @@ def get_this_movie(request):
         return api_error("movie_id is required", status=400)
 
     try:
-        movie = Movie.objects.get(pk=movie_id)
+        movie = Movie.objects.prefetch_related('genres').get(pk=movie_id)
     except Movie.DoesNotExist:
         return api_error(f"Movie not found: {movie_id}", status=404)
 
