@@ -1,0 +1,83 @@
+<!--pages/rank/rank.wxml-->
+<view class="container">
+  <!-- WeUI TabBar -->
+  <mp-tabbar
+    ext-class="rank-tabbar"
+    list="{{tabs}}"
+    current="{{currentTab}}"
+    bindchange="onTabChange">
+  </mp-tabbar>
+
+  <!-- Popular Movies Tab -->
+  <view class="tab-content" wx:if="{{currentTab === 0}}">
+    <view class="loading-container" wx:if="{{loadingPopular}}">
+      <text>Loading...</text>
+    </view>
+
+    <view class="movie-list" wx:if="{{!loadingPopular}}">
+      <view
+        class="movie-item"
+        wx:for="{{popularMovies}}"
+        wx:key="movie_id"
+        data-movie-id="{{item.movie_id}}"
+        bindtap="onMovieTap">
+
+        <view class="rank-number">{{index + 1}}</view>
+
+        <view class="movie-info">
+          <text class="movie-title">{{item.title}}</text>
+          <view class="movie-meta">
+            <text class="genre-tags" wx:if="{{item.genres}}">
+              {{item.genres.join(' | ')}}
+            </text>
+          </view>
+        </view>
+
+        <view class="rating-info">
+          <text class="rating-count">{{item.rating_count}} ratings</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{!loadingPopular && popularMovies.length === 0}}">
+      <text>No popular movies found</text>
+    </view>
+  </view>
+
+  <!-- Top Rated Movies Tab -->
+  <view class="tab-content" wx:if="{{currentTab === 1}}">
+    <view class="loading-container" wx:if="{{loadingTopRated}}">
+      <text>Loading...</text>
+    </view>
+
+    <view class="movie-list" wx:if="{{!loadingTopRated}}">
+      <view
+        class="movie-item"
+        wx:for="{{topRatedMovies}}"
+        wx:key="movie_id"
+        data-movie-id="{{item.movie_id}}"
+        bindtap="onMovieTap">
+
+        <view class="rank-number">{{index + 1}}</view>
+
+        <view class="movie-info">
+          <text class="movie-title">{{item.title}}</text>
+          <view class="movie-meta">
+            <text class="genre-tags" wx:if="{{item.genres}}">
+              {{item.genres.join(' | ')}}
+            </text>
+          </view>
+        </view>
+
+        <view class="rating-info">
+          <text class="avg-rating">{{item.avg_rating}} / 5</text>
+          <text class="rating-count">{{item.rating_count}} ratings</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{!loadingTopRated && topRatedMovies.length === 0}}">
+      <text>No top rated movies found</text>
+    </view>
+  </view>
+</view>
