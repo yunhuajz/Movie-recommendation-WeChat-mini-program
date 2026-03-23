@@ -114,12 +114,14 @@ Page({
   // 推荐同类型电影
   post_st_movies: function (event) {
     var that = this;
+    var sourceMovieId = event.currentTarget.dataset.movie_id;
+
     // 向后端服务器发出请求
     wx.request({
       url: API_BASE_URL + '/post_st_movies/',
       // 发送的数据为电影的ID
       data: {
-        movie_id: event.currentTarget.dataset.movie_id,
+        movie_id: sourceMovieId,
       },
       // POST方法
       method: 'post',
@@ -128,9 +130,24 @@ Page({
       },
       // 成功后执行
       success(res) {
+        var movieData = res.data.data || res.data;
         // 更新电影信息
-        that.setData({ movies: res.data })
+        that.setData({
+          movies: movieData,
+          showModelBadge: true,
+          lastSourceMovieId: sourceMovieId
+        });
         console.log(that.data.movies[0].movie_id);
+
+        // Record recommendations to history
+        if (movieData && typeof movieData === 'object') {
+          Object.keys(movieData).forEach(function(key) {
+            var movie = movieData[key];
+            if (movie && movie.movie_id) {
+              that.recordRecommendation(movie.movie_id, sourceMovieId, 'NCF');
+            }
+          });
+        }
       }
     })
   },
@@ -138,12 +155,14 @@ Page({
   // 推荐看过这个电影的人喜欢的电影
   post_of_movies: function (event) {
     var that = this;
+    var sourceMovieId = event.currentTarget.dataset.movie_id;
+
     // 向后端服务器发出请求
     wx.request({
       url: API_BASE_URL + '/post_of_movies/',
       // 发送的数据为电影的ID
       data: {
-        movie_id: event.currentTarget.dataset.movie_id,
+        movie_id: sourceMovieId,
       },
       // POST方法
       method: 'post',
@@ -152,9 +171,24 @@ Page({
       },
       // 成功后执行
       success(res) {
+        var movieData = res.data.data || res.data;
         // 更新电影信息
-        that.setData({ movies: res.data })
+        that.setData({
+          movies: movieData,
+          showModelBadge: true,
+          lastSourceMovieId: sourceMovieId
+        });
         console.log(that.data.movies[0].movie_id);
+
+        // Record recommendations to history
+        if (movieData && typeof movieData === 'object') {
+          Object.keys(movieData).forEach(function(key) {
+            var movie = movieData[key];
+            if (movie && movie.movie_id) {
+              that.recordRecommendation(movie.movie_id, sourceMovieId, 'NCF');
+            }
+          });
+        }
       }
     })
   },
