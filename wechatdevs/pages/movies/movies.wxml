@@ -1,0 +1,50 @@
+<!--pages/movies/movies.wxml-->
+<!--页面容器-->
+<view class="container">
+  <!--页面-->
+  <view class="page-body">
+    <!--流派筛选容器-->
+    <view class="genre-filter-container">
+      <text class="filter-label">Filter by genre:</text>
+      <picker mode="selector" range="{{genres}}" value="{{selectedGenreIndex}}" bindchange="onGenreChange">
+        <view class="genre-picker">
+          <text>{{selectedGenre}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+    <!--推荐方式选择容器-->
+    <view class="mode-choose-container">
+      <text>请选择推荐方式：</text>
+      <radio-group class="mode-choose" bindchange="radioChange">
+        <radio class="radio" wx:for-items="{{recommend_mode_list}}" wx:key="value" value="{{item.value}}" >
+          <text>{{item.name}}</text>
+        </radio>
+      </radio-group>
+    </view>
+    <!--电影信息容器-->
+    <view class="movie-container" wx:for="{{[0,1,2,3,4]}}" wx:key="*this" hover-class='hover_list' data-movie_id="{{movies[index].movie_id}}" bindtap="recommend_movies">
+      <text>Top {{index+1}}</text>
+      <!--电影名称-->
+      <view class="movie-name-container">
+        <text class="movie-name">
+          {{movies[index].movie_name}}
+        </text>
+      </view>
+      <!--电影流派-->
+      <view class="movie-genres-container">
+        <text class="movie-genres">
+          {{movies[index].movie_genres}}
+        </text>
+      </view>
+    </view>
+    <!--模型徽章-->
+    <view class="model-badge-container" wx:if="{{showModelBadge}}">
+      <view class="model-badge">
+        <text class="model-text">Based on {{modelName}} model recommendation</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+

@@ -16,7 +16,15 @@ Page({
     },
     {
       name: "看过这个的还喜欢看", value: 1, checked: "true"
-    }]
+    }],
+    // 流派筛选
+    genres: ['All', 'Action', 'Adventure', 'Animation', "Children's", 'Comedy', 'Crime', 'Documentary', 'Drama', 'Fantasy', 'Film-Noir', 'Horror', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'],
+    selectedGenre: 'All',
+    selectedGenreIndex: 0,
+    // 模型显示
+    modelName: 'NCF',
+    showModelBadge: false,
+    lastSourceMovieId: null
   },
 
   // 页面单选按钮逻辑功能函数，选择推荐方式时触发
@@ -24,6 +32,50 @@ Page({
     // 用所择的单选按钮的值给推荐方式变量赋值
     this.setData({ recommend_mode: e.detail.value })
     console.log(this.data.recommend_mode)
+  },
+
+  // 流派选择变化处理函数
+  onGenreChange: function(e) {
+    const index = e.detail.value;
+    const genre = this.data.genres[index];
+    this.setData({
+      selectedGenre: genre,
+      selectedGenreIndex: index
+    });
+    this.loadMoviesByGenre(genre);
+  },
+
+  // 根据流派加载电影
+  loadMoviesByGenre: function(genre) {
+    var that = this;
+    var url = API_BASE_URL;
+
+    if (genre === 'All') {
+      url += '/get_rand_movies/';
+    } else {
+      url += '/api/movies/genre/' + encodeURIComponent(genre) + '/?page=1&limit=20';
+    }
+
+    wx.request({
+      url: url,
+      method: 'get',
+      header: { 'content-type': 'application/json' },
+      success: function(res) {
+        if (res.data && res.data.success) {
+          // New API returns {success, data, meta} envelope
+          that.setData({ movies: res.data.data });
+        } else if (res.data && !res.data.success && res.data.data) {
+          // Legacy endpoint returns data directly
+          that.setData({ movies: res.data });
+        } else {
+          that.setData({ movies: res.data.data || res.data });
+        }
+      },
+      fail: function(err) {
+        console.error('Failed to load movies:', err);
+        wx.showToast({ title: 'Failed to load movies', icon: 'none' });
+      }
+    });
   },
 
   // Record recommendation to history
@@ -146,7 +198,7 @@ Page({
    * 生命周期函数--监听页面加载
    */
   onLoad: function (options) {
-    this.get_rand_movies();
+    this.loadMoviesByGenre('All');
   },
 
   /**
