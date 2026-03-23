@@ -3,21 +3,21 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 07
-current_plan: 2
+current_plan: 5
 status: in_progress
-last_updated: "2026-03-23T01:55:00.000Z"
+last_updated: "2026-03-23T09:55:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # State: 电影推荐系统毕设改进
 
 **Current Phase:** 07
-**Current Plan:** 2
-**Last Action:** 2026-03-23 - WeChat Mini Program homepage enhanced with genre filter and model badge display
+**Current Plan:** 5
+**Last Action:** 2026-03-23 - WeChat Mini Program History page created with model badges
 
 ---
 
@@ -40,7 +40,7 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 4 | LightGCN Model | Complete | 6/6 | 100% |
 | 5 | Model Comparison | Complete | 4/4 | 100% |
 | 6 | Django Backend | In Progress | 9/9 | 100% |
-| 7 | WeChat Frontend | In Progress | 2/6 | 33% |
+| 7 | WeChat Frontend | In Progress | 3/6 | 50% |
 
 **Overall Progress:** 5/7 phases complete (71%)
 
@@ -226,6 +226,54 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 - [Phase 06 Plan 02]: Django models (Genre, Movie, RecommendationHistory) with proper indexes for history queries
 
+---
+
+## Phase 7: WeChat Frontend (IN PROGRESS)
+
+Status: Plan 05 complete - History page with model badges and pagination
+
+**Requirements:**
+
+- [x] UI-01: TabBar configuration with Movies, Rankings, History tabs - COMPLETE
+- [x] UI-02: Movies page with genre filter dropdown - COMPLETE
+- [x] UI-03: Model badge display after recommendations load - COMPLETE
+- [x] UI-04: Movie detail page with full information - COMPLETE
+- [x] UI-05: History page with model badges - COMPLETE
+- [ ] UI-06: Empty and error state handling - IN PROGRESS
+
+**Key Deliverables (Plan 01):**
+
+- [x] `wechatdevs/app.json` - TabBar configuration with History tab
+- [x] `wechatdevs/pages/movies/movies.js` - Basic movies loading
+- [x] `wechatdevs/pages/movies/movies.wxml` - Movie list UI
+- [x] `wechatdevs/pages/movies/movies.wxss` - Basic styles
+
+**Key Deliverables (Plan 02):**
+
+- [x] Genre filter dropdown in movies.js data
+- [x] `loadMoviesByGenre()` function with API integration
+- [x] `onGenreChange()` picker event handler
+- [x] `recordRecommendation()` for history tracking
+- [x] Model badge display with conditional visibility
+
+**Key Deliverables (Plan 04):**
+
+- [x] `wechatdevs/pages/detail/detail.json` - Page configuration
+- [x] `wechatdevs/pages/detail/detail.js` - Detail page logic with API
+- [x] `wechatdevs/pages/detail/detail.wxml` - Detail template
+- [x] `wechatdevs/pages/detail/detail.wxss` - Detail styles
+
+**Key Deliverables (Plan 05):**
+
+- [x] `wechatdevs/pages/history/history.json` - Page configuration with WeUI components
+- [x] `wechatdevs/pages/history/history.js` - History loading with model colors
+- [x] `wechatdevs/pages/history/history.wxml` - History list with model badges
+- [x] `wechatdevs/pages/history/history.wxss` - History page styles
+- [x] Pagination support (load more)
+- [x] Relative timestamp formatting (X minutes/hours/days ago)
+
+---
+
 ### Decision: Django Migration Environment Variable (2026-03-22)
 
 **Context:** Django migrations failed because AppConfig.ready() tried to initialize recommender before learning module was available.
@@ -293,6 +341,24 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 ---
 
+### Decision: History Page Model Badge Colors (2026-03-23)
+
+**Context:** History page needs to display different model names with distinct colors.
+
+**Decision:** Define modelColors object in history.js with hex color codes for each model.
+
+**Rationale:**
+
+- NCF (Neural Collaborative Filtering) uses blue (#1890ff) - primary color
+- SVD (Singular Value Decomposition) uses red (#fa5151) - traditional approach
+- LightGCN uses cyan (#10aeff) - graph neural network
+- Default gray (#999999) for unknown models
+- Color consistency with existing UI patterns
+
+**Impact:** Model badges appear with distinct colors, making it easy to identify which algorithm generated each recommendation.
+
+---
+
 ## Notes
 
 - Timeline: 1.5-2 weeks
@@ -300,8 +366,8 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 - **Key Finding:** NCF (Neural) > SVD (Traditional) > LightGCN (Graph) in this experiment
 - **Thesis Angle:** Despite LightGCN not outperforming, implementation demonstrates graph neural network approach for recommendation
 - **Deployment:** NCF selected as best model for Django backend integration
-- **Next Phase:** Model integration with global cache, new API endpoints, recommendation history
+- **Next Phase:** Complete remaining Phase 7 UI work (empty/error states, final polish)
 
 ---
 
-*Last updated: 2026-03-23 after Phase 7 Plan 02 completion - WeChat Mini Program homepage enhanced with genre filter and model badge*
+*Last updated: 2026-03-23 after Phase 7 Plan 05 completion - WeChat Mini Program History page created with model badges*
