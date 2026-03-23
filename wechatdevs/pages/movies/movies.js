@@ -148,6 +148,14 @@ Page({
             }
           });
         }
+      },
+      fail: function(err) {
+        console.error('Failed to get same-type recommendations:', err);
+        wx.showToast({
+          title: 'Failed to get recommendations. Please try again.',
+          icon: 'none',
+          duration: 3000
+        });
       }
     })
   },
@@ -189,6 +197,14 @@ Page({
             }
           });
         }
+      },
+      fail: function(err) {
+        console.error('Failed to get collaborative recommendations:', err);
+        wx.showToast({
+          title: 'Failed to get recommendations. Please try again.',
+          icon: 'none',
+          duration: 3000
+        });
       }
     })
   },
