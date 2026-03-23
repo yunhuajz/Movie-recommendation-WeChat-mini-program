@@ -62,13 +62,14 @@ Page({
       header: { 'content-type': 'application/json' },
       success: function(res) {
         if (res.data && res.data.success) {
-          // New API returns {success, data, meta} envelope
+          // Standard API response format: {success, data, meta, error}
           that.setData({ movies: res.data.data });
-        } else if (res.data && !res.data.success && res.data.data) {
-          // Legacy endpoint returns data directly
-          that.setData({ movies: res.data });
         } else {
-          that.setData({ movies: res.data.data || res.data });
+          // Handle error case
+          var errorMsg = res.data && res.data.error ? res.data.error : 'Failed to load movies';
+          console.error('API error:', errorMsg);
+          wx.showToast({ title: errorMsg, icon: 'none' });
+          that.setData({ movies: [] });
         }
       },
       fail: function(err) {
