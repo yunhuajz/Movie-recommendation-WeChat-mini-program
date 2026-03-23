@@ -3,21 +3,21 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 07
-current_plan: 1
-status: completed
-last_updated: "2026-03-23T01:48:04.981Z"
+current_plan: 2
+status: in_progress
+last_updated: "2026-03-23T01:55:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 18
-  completed_plans: 15
+  completed_plans: 16
 ---
 
 # State: 电影推荐系统毕设改进
 
 **Current Phase:** 07
-**Current Plan:** 1
-**Last Action:** 2026-03-22 - Recommendation history API endpoints implemented: POST /api/recommend/record/ and GET /api/history/recommend/
+**Current Plan:** 2
+**Last Action:** 2026-03-23 - WeChat Mini Program homepage enhanced with genre filter and model badge display
 
 ---
 
@@ -40,7 +40,7 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 4 | LightGCN Model | Complete | 6/6 | 100% |
 | 5 | Model Comparison | Complete | 4/4 | 100% |
 | 6 | Django Backend | In Progress | 9/9 | 100% |
-| 7 | WeChat Frontend | Pending | 0/6 | 0% |
+| 7 | WeChat Frontend | In Progress | 2/6 | 33% |
 
 **Overall Progress:** 5/7 phases complete (71%)
 
@@ -260,18 +260,36 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 ---
 
-**Context:** Comparison showed NCF outperforms both SVD and LightGCN on all metrics.
+### Decision: Genre List Hardcoding (2026-03-23)
 
-**Decision:** Select NCF for deployment in Django backend.
+**Context:** WeChat Mini Program needed genre filter but backend has no `/api/genres/` endpoint.
+
+**Decision:** Use hardcoded list of 18 MovieLens genres plus 'All' option in client-side code.
 
 **Rationale:**
 
-- Best accuracy (RMSE: 0.971 vs 1.114 for SVD, 1.252 for LightGCN)
-- Best ranking quality (NDCG@10: 0.241 vs 0.209 for SVD, 0.211 for LightGCN)
-- Fastest training (164s vs 272s for SVD, 3936s for LightGCN)
-- Most practical for real-world deployment
+- MovieLens genres are stable (Action, Adventure, Animation, etc.)
+- Simpler than adding new backend endpoint
+- Genres list fits well in client data object
+- Easy to modify if genres change
 
-**Impact:** Django backend will use NCF for recommendation API.
+**Impact:** Client maintains genre list; changes require code update.
+
+---
+
+### Decision: Model Name Display (2026-03-23)
+
+**Context:** Need to show which recommendation model is being used.
+
+**Decision:** Hardcode modelName as 'NCF' in data object and show badge after recommendations load.
+
+**Rationale:**
+
+- Backend currently only uses NCF model
+- Badge appears conditionally (showModelBadge: true after recommendations)
+- Simple implementation, no backend changes needed
+
+**Impact:** Badge shows "Based on NCF model recommendation" after user gets recommendations.
 
 ---
 
@@ -286,4 +304,4 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 ---
 
-*Last updated: 2026-03-22 after Phase 6 Plan 04 completion - New API endpoints for movie filtering, rankings, and NCF-based recommendations complete*
+*Last updated: 2026-03-23 after Phase 7 Plan 02 completion - WeChat Mini Program homepage enhanced with genre filter and model badge*
