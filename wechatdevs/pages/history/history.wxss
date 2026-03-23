@@ -1,0 +1,158 @@
+/* pages/history/history.wxss */
+
+.container {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding: 20rpx;
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 200rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* Error State */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 200rpx;
+}
+
+.error-text {
+  color: #ff6b6b;
+  font-size: 28rpx;
+  margin-bottom: 30rpx;
+}
+
+.retry-btn {
+  padding: 20rpx 60rpx;
+  background: #07c160;
+  color: #fff;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 200rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+  font-weight: 500;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* History List */
+.history-list {
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.history-item {
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-item:active {
+  background: #f5f5f5;
+}
+
+/* History Header */
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15rpx;
+}
+
+.movie-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.movie-title {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.movie-genres {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* Model Badge */
+.model-badge {
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  margin-left: 20rpx;
+  flex-shrink: 0;
+}
+
+.model-text {
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* History Meta */
+.history-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.source-info {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.timestamp {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* Load More */
+.load-more {
+  padding: 30rpx;
+  text-align: center;
+  color: #1890ff;
+  font-size: 28rpx;
+}
+
+.load-more:active {
+  background: #f5f5f5;
+}
+
+/* End of List */
+.end-of-list {
+  padding: 30rpx;
+  text-align: center;
+  color: #999;
+  font-size: 26rpx;
+}
