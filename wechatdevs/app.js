@@ -61,6 +61,17 @@ App({
     return userId;
   },
 
+  // Get API base URL based on environment
+  getApiBaseUrl: function() {
+    // For production: return 'https://your-domain.com/connTest'
+    // For development: return 'http://127.0.0.1:8000/connTest'
+    // Note: WeChat Mini Program requires HTTPS for production
+    const isProd = false; // Set to true for production
+    return isProd
+      ? 'https://your-domain.com/connTest'
+      : 'http://127.0.0.1:8000/connTest';
+  },
+
   globalData: {
     userInfo: null,
     userId: null,
