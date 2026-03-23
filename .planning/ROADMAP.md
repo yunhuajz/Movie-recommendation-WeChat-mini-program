@@ -17,7 +17,7 @@
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | Complete | COMP-01~04 | 1天 |
 | 6 | 6/6 | Complete   | 2026-03-22 | 2天 |
-| 7 | 1/5 | In Progress|  | 1.5天 |
+| 7 | 3/5 | In Progress|  | 1.5天 |
 
 ---
 
@@ -245,11 +245,11 @@
 - `wechatdevs/app.json` - 路由配置更新
 
 **Plans:**
-1/5 plans executed
-- [ ] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
-- [ ] 07-02-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
-- [ ] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
-- [ ] 07-04-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 3, 4 tasks) - covers UI-04
+3/5 plans executed
+- [x] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
+- [x] 07-02-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 2, 4 tasks) - covers UI-04
+- [x] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
+- [ ] 07-04-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
 - [ ] 07-05-PLAN.md - History Page: Recommendation History with Model Tags (Wave 3, 4 tasks) - covers UI-05, UI-06
 
 ---
