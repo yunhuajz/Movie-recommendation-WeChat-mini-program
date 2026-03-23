@@ -3,21 +3,21 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 07
-current_plan: Not started
-status: completed
-last_updated: "2026-03-23T02:02:57.979Z"
+current_plan: 6
+status: in_progress
+last_updated: "2026-03-23T12:00:00.000Z"
 progress:
   total_phases: 7
-  completed_phases: 7
-  total_plans: 18
-  completed_plans: 18
+  completed_phases: 6
+  total_plans: 21
+  completed_plans: 19
 ---
 
 # State: 电影推荐系统毕设改进
 
 **Current Phase:** 07
-**Current Plan:** Not started
-**Last Action:** 2026-03-23 - WeChat Mini Program History page created with model badges
+**Current Plan:** 6
+**Last Action:** 2026-03-23 - Centralized API configuration: all pages now use getApp().globalData.apiBaseUrl
 
 ---
 
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2025-03-21)
 
 **Core value:** 通过科学对比实验验证 LightGCN 图神经网络在电影推荐任务上的优越性，为毕业论文提供算法创新点和实验数据支撑。
-**Current focus:** Phase 07 — WeChat Frontend
+**Current focus:** Phase 07 — wechat-frontend
 
 ---
 
@@ -40,7 +40,7 @@ See: .planning/PROJECT.md (updated 2025-03-21)
 | 4 | LightGCN Model | Complete | 6/6 | 100% |
 | 5 | Model Comparison | Complete | 4/4 | 100% |
 | 6 | Django Backend | In Progress | 9/9 | 100% |
-| 7 | WeChat Frontend | In Progress | 3/6 | 50% |
+| 7 | WeChat Frontend | In Progress | 4/6 | 67% |
 
 **Overall Progress:** 5/7 phases complete (71%)
 
@@ -230,7 +230,7 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 ## Phase 7: WeChat Frontend (IN PROGRESS)
 
-Status: Plan 05 complete - History page with model badges and pagination
+Status: Plan 06 complete - Centralized API configuration with getApp().globalData.apiBaseUrl
 
 **Requirements:**
 
@@ -239,7 +239,9 @@ Status: Plan 05 complete - History page with model badges and pagination
 - [x] UI-03: Model badge display after recommendations load - COMPLETE
 - [x] UI-04: Movie detail page with full information - COMPLETE
 - [x] UI-05: History page with model badges - COMPLETE
-- [ ] UI-06: Empty and error state handling - IN PROGRESS
+- [x] UI-06: Error state handling (fail callbacks) - COMPLETE
+- [x] UI-07: Centralized API configuration - COMPLETE
+- [ ] UI-08: Final polish - PENDING
 
 **Key Deliverables (Plan 01):**
 
@@ -271,6 +273,16 @@ Status: Plan 05 complete - History page with model badges and pagination
 - [x] `wechatdevs/pages/history/history.wxss` - History page styles
 - [x] Pagination support (load more)
 - [x] Relative timestamp formatting (X minutes/hours/days ago)
+
+**Key Deliverables (Plan 06):**
+
+- [x] `wechatdevs/app.js` - Centralized apiBaseUrl in globalData
+- [x] `wechatdevs/pages/movies/movies.js` - Updated to use global API config (5 calls)
+- [x] `wechatdevs/pages/rank/rank.js` - Updated to use global API config (2 calls)
+- [x] `wechatdevs/pages/detail/detail.js` - Updated to use global API config (1 call)
+- [x] `wechatdevs/pages/history/history.js` - Updated to use global API config (1 call)
+- [x] All pages use `const app = getApp()` pattern
+- [x] No hardcoded API URLs in page files
 
 ---
 
@@ -366,8 +378,8 @@ Status: Plan 05 complete - History page with model badges and pagination
 - **Key Finding:** NCF (Neural) > SVD (Traditional) > LightGCN (Graph) in this experiment
 - **Thesis Angle:** Despite LightGCN not outperforming, implementation demonstrates graph neural network approach for recommendation
 - **Deployment:** NCF selected as best model for Django backend integration
-- **Next Phase:** Complete remaining Phase 7 UI work (empty/error states, final polish)
+- **Next Phase:** Complete remaining Phase 7 UI work (empty states, final polish)
 
 ---
 
-*Last updated: 2026-03-23 after Phase 7 Plan 05 completion - WeChat Mini Program History page created with model badges*
+*Last updated: 2026-03-23 after Phase 7 Plan 06 completion - Centralized API configuration with getApp().globalData.apiBaseUrl*

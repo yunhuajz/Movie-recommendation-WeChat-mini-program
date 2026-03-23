@@ -17,7 +17,7 @@
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | Complete | COMP-01~04 | 1天 |
 | 6 | 6/6 | Complete   | 2026-03-22 | 2天 |
-| 7 | 5/6 | In Progress| 2026-03-23 | 1.5天 |
+| 7 | 7/8 | In Progress|  | 1.5天 |
 
 ---
 
@@ -229,6 +229,9 @@
 - [x] UI-04: 新增电影详情页面
 - [x] UI-05: 新增推荐历史页面
 - [x] UI-06: 推荐历史显示使用的模型标签
+- [ ] UI-07: 提取硬编码API URL到全局配置 (Gap Closure)
+- [ ] UI-08: 添加错误处理回调函数 (Gap Closure)
+- [ ] UI-09: 修复潜在的空指针访问和统一API响应处理 (Gap Closure)
 
 **Success Criteria:**
 1. 首页可以选择电影类型进行筛选
@@ -237,6 +240,9 @@
 4. 点击电影进入详情页，显示电影信息和评分统计
 5. 推荐历史页面显示历史记录，带模型标签（不同颜色区分）
 6. 历史页面支持分页加载和相对时间显示
+7. 所有API URL从app.js全局配置读取（Gap Closure: UI-07）
+8. 推荐请求失败时显示用户友好的错误提示（Gap Closure: UI-08）
+9. 模板渲染安全，不会访问未定义的电影数据（Gap Closure: UI-09）
 
 **Key Deliverables:**
 - `wechatdevs/pages/movies/movies.js/wxml/wxss` - 首页更新 (genre filter, model badge, history recording)
@@ -246,12 +252,15 @@
 - `wechatdevs/app.json` - 路由配置更新
 
 **Plans:**
-5/6 plans complete
+7/8 plans executed
 - [x] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
 - [x] 07-02-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
 - [x] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
 - [x] 07-04-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 3, 4 tasks) - covers UI-04
 - [x] 07-05-PLAN.md - History Page: Recommendation History with Model Tags (Wave 3, 4 tasks) - covers UI-05, UI-06
+- [ ] 07-06-PLAN.md - **Gap Closure**: Extract hardcoded API URLs to global config (Wave 1, 5 tasks) - covers UI-07
+- [ ] 07-07-PLAN.md - **Gap Closure**: Add error handlers to recommendation functions (Wave 1, 2 tasks) - covers UI-08
+- [ ] 07-08-PLAN.md - **Gap Closure**: Fix undefined access and standardize API response (Wave 1, 2 tasks) - covers UI-09
 
 ---
 
@@ -303,4 +312,4 @@ Phase 1 (Data Pipeline)
 
 ---
 
-*Updated: 2026-03-23 after Phase 7 Plan 05 completion - History page created with model badges and pagination*
+*Updated: 2026-03-23 after Phase 7 Gap Closure planning - 3 plans created (07-06, 07-07, 07-08) to fix code review issues*
