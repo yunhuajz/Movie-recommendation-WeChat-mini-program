@@ -9,28 +9,60 @@ _data_cache = None
 _movie_matrics_cache = None
 _users_matrics_cache = None
 
+
+def _validate_path(base_path: str, filename: str) -> str:
+    """Validate and normalize file path to prevent traversal attacks.
+
+    Args:
+        base_path: The base directory path
+        filename: The filename to join with base_path
+
+    Returns:
+        Absolute path to the file
+
+    Raises:
+        ValueError: If path traversal is detected
+    """
+    full_path = os.path.abspath(os.path.join(base_path, filename))
+    base_abs = os.path.abspath(base_path)
+    if not full_path.startswith(base_abs):
+        raise ValueError(f"Invalid path: attempted directory traversal for {filename}")
+    return full_path
+
+
 def _get_cached_data(PROJECT_ROOT):
     """Load and cache preprocess.p data - loaded only once."""
     global _data_cache
     if _data_cache is None:
-        data_path = os.path.join(PROJECT_ROOT, 'preprocess.p')
-        _data_cache = pickle.load(open(data_path, mode='rb'))
+        data_path = _validate_path(PROJECT_ROOT, 'preprocess.p')
+        if not os.path.exists(data_path):
+            raise FileNotFoundError(f"Data file not found: {data_path}")
+        with open(data_path, 'rb') as f:
+            _data_cache = pickle.load(f)
     return _data_cache
+
 
 def _get_cached_movie_matrics(PROJECT_ROOT):
     """Load and cache movie_matrics.p - loaded only once."""
     global _movie_matrics_cache
     if _movie_matrics_cache is None:
-        matrics_path = os.path.join(PROJECT_ROOT, 'movie_matrics.p')
-        _movie_matrics_cache = pickle.load(open(matrics_path, mode='rb'))
+        matrics_path = _validate_path(PROJECT_ROOT, 'movie_matrics.p')
+        if not os.path.exists(matrics_path):
+            raise FileNotFoundError(f"Data file not found: {matrics_path}")
+        with open(matrics_path, 'rb') as f:
+            _movie_matrics_cache = pickle.load(f)
     return _movie_matrics_cache
+
 
 def _get_cached_users_matrics(PROJECT_ROOT):
     """Load and cache users_matrics.p - loaded only once."""
     global _users_matrics_cache
     if _users_matrics_cache is None:
-        matrics_path = os.path.join(PROJECT_ROOT, 'users_matrics.p')
-        _users_matrics_cache = pickle.load(open(matrics_path, mode='rb'))
+        matrics_path = _validate_path(PROJECT_ROOT, 'users_matrics.p')
+        if not os.path.exists(matrics_path):
+            raise FileNotFoundError(f"Data file not found: {matrics_path}")
+        with open(matrics_path, 'rb') as f:
+            _users_matrics_cache = pickle.load(f)
     return _users_matrics_cache
 
 def _get_movieid2idx(movies):
