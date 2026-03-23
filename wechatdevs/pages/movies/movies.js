@@ -1,0 +1,200 @@
+const API_BASE_URL = 'http://127.0.0.1:8000/connTest';
+
+Page({
+
+  /**
+   * 页面的初始数据
+   */
+  data: {
+    // 电影相关信息
+    movies: null,
+    // 推荐方式
+    recommend_mode: null,
+    // 推荐方式选择信息
+    recommend_mode_list: [{
+      name: "同类型电影", value: 0, checked: "false"
+    },
+    {
+      name: "看过这个的还喜欢看", value: 1, checked: "true"
+    }]
+  },
+
+  // 页面单选按钮逻辑功能函数，选择推荐方式时触发
+  radioChange: function (e) {
+    // 用所择的单选按钮的值给推荐方式变量赋值
+    this.setData({ recommend_mode: e.detail.value })
+    console.log(this.data.recommend_mode)
+  },
+
+  // Record recommendation to history
+  recordRecommendation: function(movieId, sourceMovieId, modelName) {
+    var userId = wx.getStorageSync('user_id');
+    if (!userId) {
+      console.error('No user_id found in storage');
+      return;
+    }
+
+    wx.request({
+      url: API_BASE_URL + '/api/recommend/record/',
+      method: 'post',
+      data: {
+        user_id: userId,
+        movie_id: movieId,
+        source_movie_id: sourceMovieId,
+        model_name: modelName || 'NCF'
+      },
+      header: {
+        'content-type': 'application/json'
+      },
+      success: function(res) {
+        if (res.data && res.data.success) {
+          console.log('Recommendation recorded:', res.data.data);
+        } else {
+          console.error('Failed to record recommendation:', res.data.error);
+        }
+      },
+      fail: function(err) {
+        console.error('Request failed:', err);
+      }
+    });
+  },
+
+  // 推荐同类型电影
+  post_st_movies: function (event) {
+    var that = this;
+    // 向后端服务器发出请求
+    wx.request({
+      url: API_BASE_URL + '/post_st_movies/',
+      // 发送的数据为电影的ID
+      data: {
+        movie_id: event.currentTarget.dataset.movie_id,
+      },
+      // POST方法
+      method: 'post',
+      header: {
+        'content-type': 'application/x-www-form-urlencoded' // 默认值
+      },
+      // 成功后执行
+      success(res) {
+        // 更新电影信息
+        that.setData({ movies: res.data })
+        console.log(that.data.movies[0].movie_id);
+      }
+    })
+  },
+
+  // 推荐看过这个电影的人喜欢的电影
+  post_of_movies: function (event) {
+    var that = this;
+    // 向后端服务器发出请求
+    wx.request({
+      url: API_BASE_URL + '/post_of_movies/',
+      // 发送的数据为电影的ID
+      data: {
+        movie_id: event.currentTarget.dataset.movie_id,
+      },
+      // POST方法
+      method: 'post',
+      header: {
+        'content-type': 'application/x-www-form-urlencoded' // 默认值
+      },
+      // 成功后执行
+      success(res) {
+        // 更新电影信息
+        that.setData({ movies: res.data })
+        console.log(that.data.movies[0].movie_id);
+      }
+    })
+  },
+
+  // 电影推荐按钮的逻辑功能
+  recommend_movies: function (event) {
+    // 如果是0模式
+    if (this.data.recommend_mode == 0) {
+      this.post_st_movies(event);
+    }
+    // 如果是1模式
+    else if (this.data.recommend_mode == 1) {
+      this.post_of_movies(event);
+    }
+  },
+
+  // 随机获取电影函数逻辑功能
+  get_rand_movies: function () {
+    var that = this;
+    // 向后端服务器发出请求
+    wx.request({
+      url: API_BASE_URL + '/get_rand_movies/',
+      data: {
+      },
+      // GET方法
+      method: 'get',
+      header: {
+        'content-type': 'application/x-www-form-urlencoded' // 默认值
+      },
+      // 成功后执行
+      success(res) {
+        // 更新电影信息
+        that.setData({ movies: res.data })
+        console.log(that.data.movies[0].movie_id);
+      }
+    })
+  },
+
+
+  /**
+   * 生命周期函数--监听页面加载
+   */
+  onLoad: function (options) {
+    this.get_rand_movies();
+  },
+
+  /**
+   * 生命周期函数--监听页面初次渲染完成
+   */
+  onReady: function () {
+
+  },
+
+  /**
+   * 生命周期函数--监听页面显示
+   */
+  onShow: function () {
+
+  },
+
+  /**
+   * 生命周期函数--监听页面隐藏
+   */
+  onHide: function () {
+
+  },
+
+  /**
+   * 生命周期函数--监听页面卸载
+   */
+  onUnload: function () {
+
+  },
+
+  /**
+   * 页面相关事件处理函数--监听用户下拉动作
+   */
+  onPullDownRefresh: function () {
+
+  },
+
+  /**
+   * 页面上拉触底事件的处理函数
+   */
+  onReachBottom: function () {
+
+  },
+
+  /**
+   * 用户点击右上角分享
+   */
+  onShareAppMessage: function () {
+
+  }
+})
