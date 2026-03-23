@@ -112,27 +112,20 @@ Page({
     });
   },
 
-  // 推荐同类型电影
-  post_st_movies: function (event) {
+  // 通用推荐请求函数
+  fetchRecommendations: function(endpoint, sourceMovieId, errorPrefix) {
     var that = this;
-    var sourceMovieId = event.currentTarget.dataset.movie_id;
-
-    // 向后端服务器发出请求
     wx.request({
-      url: app.globalData.apiBaseUrl + '/post_st_movies/',
-      // 发送的数据为电影的ID
+      url: app.globalData.apiBaseUrl + endpoint,
       data: {
         movie_id: sourceMovieId,
       },
-      // POST方法
       method: 'post',
       header: {
-        'content-type': 'application/x-www-form-urlencoded' // 默认值
+        'content-type': 'application/x-www-form-urlencoded'
       },
-      // 成功后执行
       success(res) {
         var movieData = res.data.data || res.data;
-        // 更新电影信息
         that.setData({
           movies: movieData,
           showModelBadge: true,
@@ -151,63 +144,32 @@ Page({
         }
       },
       fail: function(err) {
-        console.error('Failed to get same-type recommendations:', err);
+        console.error(errorPrefix, err);
         wx.showToast({
           title: 'Failed to get recommendations. Please try again.',
           icon: 'none',
           duration: 3000
         });
       }
-    })
+    });
+  },
+
+  // 推荐同类型电影
+  post_st_movies: function (event) {
+    this.fetchRecommendations(
+      '/post_st_movies/',
+      event.currentTarget.dataset.movie_id,
+      'Failed to get same-type recommendations:'
+    );
   },
 
   // 推荐看过这个电影的人喜欢的电影
   post_of_movies: function (event) {
-    var that = this;
-    var sourceMovieId = event.currentTarget.dataset.movie_id;
-
-    // 向后端服务器发出请求
-    wx.request({
-      url: app.globalData.apiBaseUrl + '/post_of_movies/',
-      // 发送的数据为电影的ID
-      data: {
-        movie_id: sourceMovieId,
-      },
-      // POST方法
-      method: 'post',
-      header: {
-        'content-type': 'application/x-www-form-urlencoded' // 默认值
-      },
-      // 成功后执行
-      success(res) {
-        var movieData = res.data.data || res.data;
-        // 更新电影信息
-        that.setData({
-          movies: movieData,
-          showModelBadge: true,
-          lastSourceMovieId: sourceMovieId
-        });
-        console.log(that.data.movies[0].movie_id);
-
-        // Record recommendations to history
-        if (movieData && typeof movieData === 'object') {
-          Object.keys(movieData).forEach(function(key) {
-            var movie = movieData[key];
-            if (movie && movie.movie_id) {
-              that.recordRecommendation(movie.movie_id, sourceMovieId, 'NCF');
-            }
-          });
-        }
-      },
-      fail: function(err) {
-        console.error('Failed to get collaborative recommendations:', err);
-        wx.showToast({
-          title: 'Failed to get recommendations. Please try again.',
-          icon: 'none',
-          duration: 3000
-        });
-      }
-    })
+    this.fetchRecommendations(
+      '/post_of_movies/',
+      event.currentTarget.dataset.movie_id,
+      'Failed to get collaborative recommendations:'
+    );
   },
 
   // 电影推荐按钮的逻辑功能
