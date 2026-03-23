@@ -39,6 +39,66 @@ tech_stack:
     - Graph convolution with symmetric normalization
     - Layer aggregation (equal weights)
     - Interface pattern matching SVD model
+
+experiments:
+  v1_sigmoid:
+    status: failed
+    description: "使用 sigmoid 激活函数预测评分"
+    formula: "rating = 1 + 4 * sigmoid(dot(user, item))"
+    metrics:
+      rmse: 1.252
+      mae: 1.013
+      precision_at_10: 0.210
+      recall_at_10: 0.021
+      ndcg_at_10: 0.221
+      hit_rate_at_10: 0.475
+      training_time: 5527s
+    note: "表现不如 SVD，RMSE 过高，需改进预测公式"
+
+  v2_dot_product_linear:
+    attempt_1_20epochs:
+      status: completed
+      description: "移除 sigmoid，改用点积 + 线性缩放"
+      formula: "rating = 3.0 + 0.4 * dot(user, item)"
+      epochs: 20
+      note: "初步测试，效果待验证"
+    attempt_2_100epochs:
+      status: completed
+      description: "100 epoch 训练，patience=20"
+      formula: "rating = 3.0 + 0.4 * dot(user, item)"
+      epochs: 100
+      started_at: "2026-03-22"
+      completed_at: "2026-03-22"
+      metrics:
+        rmse: 1.252
+        mae: 1.013
+        precision_at_10: 0.213
+        recall_at_10: 0.021
+        ndcg_at_10: 0.224
+        hit_rate_at_10: 0.502
+        train_time: 2191s
+        val_rmse_best: 1.426
+      note: "相比 v1 几乎无改善，RMSE 仍高达 1.25。结果已备份到 v2_100ep"
+    attempt_3_200epochs:
+      status: completed
+      description: "200 epoch 上限，patience=10"
+      formula: "rating = 3.0 + 0.4 * dot(user, item)"
+      max_epochs: 200
+      patience: 10
+      started_at: "2026-03-22"
+      completed_at: "2026-03-22"
+      metrics:
+        rmse: 1.252
+        mae: 1.013
+        precision_at_10: 0.200
+        recall_at_10: 0.020
+        ndcg_at_10: 0.211
+        hit_rate_at_10: 0.460
+        train_time: 3936s
+        val_rmse_best: 1.234
+      note: "相比 100 epoch 几乎无改善。结论：MSE Loss + 线性缩放不适合 LightGCN，需改用 BPR Loss 或调整架构"
+
+conclusion: "LightGCN 实现完成，但在评分预测任务上表现不如 NCF 和 SVD。可能原因：1) MSE Loss 不适合图卷积 2) 需要 BPR Loss 做排序优化 3) 层数/超参数需调整。作为毕设创新点已实现，但性能未达预期。"
 ---
 
 # Phase 04 Plan 01: LightGCN Model Implementation Summary

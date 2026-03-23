@@ -34,13 +34,13 @@ decisions:
   - Model trained with early stopping (patience=3) stopped at epoch 4
 
 metrics:
-  rmse: 2.177
-  mae: 1.877
-  precision_at_10: 0.078
-  recall_at_10: 0.006
-  ndcg_at_10: 0.073
-  hit_rate_at_10: 0.485
-  training_time: 320s
+  rmse: 0.971
+  mae: 0.776
+  precision_at_10: 0.237
+  recall_at_10: 0.022
+  ndcg_at_10: 0.241
+  hit_rate_at_10: 0.790
+  training_time: 164s
 ---
 
 # Phase 03 Plan 03: NCF Training Execution Summary
