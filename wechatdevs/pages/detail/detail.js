@@ -1,5 +1,5 @@
 // pages/detail/detail.js
-const API_BASE_URL = 'http://127.0.0.1:8000/connTest';
+const app = getApp();
 
 Page({
   data: {
@@ -37,7 +37,7 @@ Page({
     this.setData({ loading: true, error: null });
 
     wx.request({
-      url: API_BASE_URL + '/api/movies/detail/' + movieId + '/',
+      url: app.globalData.apiBaseUrl + '/api/movies/detail/' + movieId + '/',
       method: 'get',
       header: { 'content-type': 'application/json' },
       success: function(res) {
