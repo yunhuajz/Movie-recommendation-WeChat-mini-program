@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: 07
-current_plan: 6
+current_plan: 7
 status: in_progress
 last_updated: "2026-03-23T12:00:00.000Z"
 progress:
@@ -16,8 +16,8 @@ progress:
 # State: 电影推荐系统毕设改进
 
 **Current Phase:** 07
-**Current Plan:** 6
-**Last Action:** 2026-03-23 - Centralized API configuration: all pages now use getApp().globalData.apiBaseUrl
+**Current Plan:** 7
+**Last Action:** 2026-03-23 - WeChat Mini Program fail callbacks added to recommendation functions
 
 ---
 
@@ -230,7 +230,7 @@ Status: Plan 04 complete - New API endpoints for movie filtering, rankings, and 
 
 ## Phase 7: WeChat Frontend (IN PROGRESS)
 
-Status: Plan 06 complete - Centralized API configuration with getApp().globalData.apiBaseUrl
+Status: Plan 07 complete - Fail callbacks added to post_st_movies and post_of_movies functions
 
 **Requirements:**
 
@@ -241,7 +241,8 @@ Status: Plan 06 complete - Centralized API configuration with getApp().globalDat
 - [x] UI-05: History page with model badges - COMPLETE
 - [x] UI-06: Error state handling (fail callbacks) - COMPLETE
 - [x] UI-07: Centralized API configuration - COMPLETE
-- [ ] UI-08: Final polish - PENDING
+- [x] UI-08: Recommendation error handling - COMPLETE
+- [ ] UI-09: Final polish - PENDING
 
 **Key Deliverables (Plan 01):**
 
@@ -283,6 +284,12 @@ Status: Plan 06 complete - Centralized API configuration with getApp().globalDat
 - [x] `wechatdevs/pages/history/history.js` - Updated to use global API config (1 call)
 - [x] All pages use `const app = getApp()` pattern
 - [x] No hardcoded API URLs in page files
+
+**Key Deliverables (Plan 07):**
+
+- [x] `wechatdevs/pages/movies/movies.js` - Fail callbacks for post_st_movies and post_of_movies
+- [x] Error handling with console.error logging
+- [x] User feedback via wx.showToast for network failures
 
 ---
 
@@ -382,4 +389,4 @@ Status: Plan 06 complete - Centralized API configuration with getApp().globalDat
 
 ---
 
-*Last updated: 2026-03-23 after Phase 7 Plan 06 completion - Centralized API configuration with getApp().globalData.apiBaseUrl*
+*Last updated: 2026-03-23 after Phase 7 Plan 07 completion - WeChat Mini Program fail callbacks added to recommendation functions*
