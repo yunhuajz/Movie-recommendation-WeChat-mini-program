@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://127.0.0.1:8000/connTest';
+const app = getApp();
 
 Page({
 
@@ -48,7 +48,7 @@ Page({
   // 根据流派加载电影
   loadMoviesByGenre: function(genre) {
     var that = this;
-    var url = API_BASE_URL;
+    var url = app.globalData.apiBaseUrl;
 
     if (genre === 'All') {
       url += '/get_rand_movies/';
@@ -87,7 +87,7 @@ Page({
     }
 
     wx.request({
-      url: API_BASE_URL + '/api/recommend/record/',
+      url: app.globalData.apiBaseUrl + '/api/recommend/record/',
       method: 'post',
       data: {
         user_id: userId,
@@ -118,7 +118,7 @@ Page({
 
     // 向后端服务器发出请求
     wx.request({
-      url: API_BASE_URL + '/post_st_movies/',
+      url: app.globalData.apiBaseUrl + '/post_st_movies/',
       // 发送的数据为电影的ID
       data: {
         movie_id: sourceMovieId,
@@ -159,7 +159,7 @@ Page({
 
     // 向后端服务器发出请求
     wx.request({
-      url: API_BASE_URL + '/post_of_movies/',
+      url: app.globalData.apiBaseUrl + '/post_of_movies/',
       // 发送的数据为电影的ID
       data: {
         movie_id: sourceMovieId,
@@ -210,7 +210,7 @@ Page({
     var that = this;
     // 向后端服务器发出请求
     wx.request({
-      url: API_BASE_URL + '/get_rand_movies/',
+      url: app.globalData.apiBaseUrl + '/get_rand_movies/',
       data: {
       },
       // GET方法
