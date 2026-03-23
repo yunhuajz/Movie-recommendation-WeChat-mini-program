@@ -1,0 +1,71 @@
+<!--pages/detail/detail.wxml-->
+<view class="container">
+  <!-- Loading State -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>Loading movie details...</text>
+  </view>
+
+  <!-- Error State -->
+  <view class="error-state" wx:if="{{!loading && error}}">
+    <text class="error-text">{{error}}</text>
+    <view class="retry-btn" bindtap="onRetry">Retry</view>
+  </view>
+
+  <!-- Movie Detail Content -->
+  <view class="movie-detail" wx:if="{{!loading && movie}}">
+    <!-- Header Section -->
+    <view class="header-section">
+      <text class="movie-title">{{movie.title}}</text>
+      <view class="movie-meta">
+        <text class="movie-year">{{movie.year}}</text>
+      </view>
+    </view>
+
+    <!-- Genre Tags -->
+    <view class="genre-section" wx:if="{{movie.genres && movie.genres.length > 0}}">
+      <view class="section-title">Genres</view>
+      <view class="genre-tags">
+        <view class="genre-tag" wx:for="{{movie.genres}}" wx:key="*this">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- Rating Section -->
+    <view class="rating-section" wx:if="{{movie.rating_stats}}">
+      <view class="section-title">Ratings</view>
+
+      <!-- Overall Rating -->
+      <view class="overall-rating">
+        <view class="rating-score">
+          <text class="score-value">{{movie.rating_stats.avg_rating}}</text>
+          <text class="score-max">/ 5</text>
+        </view>
+        <view class="rating-count">
+          {{movie.rating_stats.rating_count}} ratings
+        </view>
+      </view>
+
+      <!-- Rating Distribution -->
+      <view class="rating-distribution" wx:if="{{movie.rating_stats.rating_distribution}}">
+        <view class="distribution-row" wx:for="{{[5,4,3,2,1]}}" wx:key="*this">
+          <text class="star-label">{{item}} ★</text>
+          <view class="progress-bar">
+            <view
+              class="progress-fill"
+              style="width: {{(movie.rating_stats.rating_distribution[item] || 0) / movie.rating_stats.rating_count * 100}}%">
+            </view>
+          </view>
+          <text class="count-label">
+            {{movie.rating_stats.rating_distribution[item] || 0}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Back Button -->
+    <view class="action-section">
+      <view class="back-btn" bindtap="onBack">← Back</view>
+    </view>
+  </view>
+</view>
