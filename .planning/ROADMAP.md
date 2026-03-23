@@ -17,7 +17,7 @@
 | 4 | LightGCN Model | 实现LightGCN图神经网络并评估 | LIGHT-01~06 | 2天 |
 | 5 | Model Comparison | Complete | COMP-01~04 | 1天 |
 | 6 | 6/6 | Complete   | 2026-03-22 | 2天 |
-| 7 | 2/6 | In Progress| 2026-03-23 | 1.5天 |
+| 7 | 3/6 | In Progress| 2026-03-23 | 1.5天 |
 
 ---
 
@@ -225,8 +225,8 @@
 **Requirements:**
 - [x] UI-01: 首页添加类型筛选器
 - [x] UI-02: 首页显示当前使用的模型名称
-- [ ] UI-03: 新增排行榜页面（热门榜 + 评分榜）
-- [ ] UI-04: 新增电影详情页面
+- [x] UI-03: 新增排行榜页面（热门榜 + 评分榜）
+- [x] UI-04: 新增电影详情页面
 - [ ] UI-05: 新增推荐历史页面
 - [ ] UI-06: 推荐历史显示使用的模型标签
 
@@ -245,11 +245,11 @@
 - `wechatdevs/app.json` - 路由配置更新
 
 **Plans:**
-2/6 plans complete
+4/6 plans complete
 - [x] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
 - [x] 07-02-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
-- [ ] 07-03-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 2, 4 tasks) - covers UI-04
-- [ ] 07-04-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
+- [x] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
+- [x] 07-04-PLAN.md - Movie Detail Page: Title, Year, Genres, Rating Stats (Wave 3, 4 tasks) - covers UI-04
 - [ ] 07-05-PLAN.md - History Page: Recommendation History with Model Tags (Wave 3, 4 tasks) - covers UI-05, UI-06
 
 ---
@@ -302,4 +302,4 @@ Phase 1 (Data Pipeline)
 
 ---
 
-*Updated: 2026-03-23 after Phase 7 Plan 02 completion - Homepage enhanced with genre filter and model badge*
+*Updated: 2026-03-23 after Phase 7 Plan 04 completion - Movie Detail page created with comprehensive info display*
