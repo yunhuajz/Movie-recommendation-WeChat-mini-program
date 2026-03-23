@@ -27,7 +27,7 @@ def _get_ratings_df():
     """Load ratings data for aggregation queries."""
     global _ratings_df
     if _ratings_df is None:
-        ratings_path = os.path.join(settings.PROJECT_ROOT, '..', '..', 'learning', 'ml-1m', 'ratings.dat')
+        ratings_path = os.path.join(settings.PROJECT_ROOT, '..', '..', '..', 'learning', 'ml-1m', 'ratings.dat')
         if os.path.exists(ratings_path):
             # ratings.dat format: UserID::MovieID::Rating::Timestamp
             _ratings_df = pd.read_csv(
@@ -61,30 +61,44 @@ def index(request):
 
 
 def get_rand_movies(request):
-    rand_movies_list = my_data.get_random_movies(settings.PROJECT_ROOT)
+    """Get 5 random movies from database."""
+    from random import sample
+    all_movies = list(Movie.objects.all())
+    if len(all_movies) < 5:
+        return api_error("Not enough movies in database", status=500)
+
+    rand_movies = sample(all_movies, 5)
     results = {}
-    for i in range(5):
-        result = {}
-        result['movie_id'] = rand_movies_list[i][0]
-        result['movie_name'] = rand_movies_list[i][1]
-        result['movie_genres'] = rand_movies_list[i][2]
+    for i, movie in enumerate(rand_movies):
+        result = {
+            'movie_id': movie.movie_id,
+            'movie_name': movie.title,
+            'movie_genres': '|'.join([g.name for g in movie.genres.all()])
+        }
         results[str(i)] = result
-    results = json.dumps(results)
-    return HttpResponse(results)
+
+    return api_response(data=results)
 
 
 def get_this_movie(request):
-    movie_id = request.POST['movie_id']
-    movie_id = int(movie_id)
-    this_movie_data = my_data.get_a_movie(settings.PROJECT_ROOT,movie_id)
-    results = {}
-    result = {}
-    result['movie_id'] = this_movie_data[0]
-    result['movie_name'] = this_movie_data[1]
-    result['movie_genres'] = this_movie_data[2]
-    results["0"] = result
-    results = json.dumps(results)
-    return HttpResponse(results)
+    """Get a specific movie from database."""
+    try:
+        movie_id = int(request.POST.get('movie_id'))
+    except (ValueError, TypeError):
+        return api_error("movie_id is required", status=400)
+
+    try:
+        movie = Movie.objects.get(pk=movie_id)
+    except Movie.DoesNotExist:
+        return api_error(f"Movie not found: {movie_id}", status=404)
+
+    result = {
+        'movie_id': movie.movie_id,
+        'movie_name': movie.title,
+        'movie_genres': '|'.join([g.name for g in movie.genres.all()])
+    }
+
+    return api_response(data={"0": result})
 
 
 def post_st_movies(request):
