@@ -1,0 +1,62 @@
+<!--pages/history/history.wxml-->
+<view class="container">
+  <!-- Loading State -->
+  <view class="loading-state" wx:if="{{loading && history.length === 0}}">
+    <text>Loading history...</text>
+  </view>
+
+  <!-- Error State -->
+  <view class="error-state" wx:if="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <view class="retry-btn" bindtap="onRetry">Retry</view>
+  </view>
+
+  <!-- Empty State -->
+  <view class="empty-state" wx:if="{{!loading && !error && history.length === 0}}">
+    <text class="empty-title">No Recommendations Yet</text>
+    <text class="empty-desc">Your recommendation history will appear here</text>
+  </view>
+
+  <!-- History List -->
+  <view class="history-list" wx:if="{{history.length > 0}}">
+    <view
+      class="history-item"
+      wx:for="{{history}}"
+      wx:key="id"
+      data-movie-id="{{item.movie_id}}"
+      bindtap="onMovieTap">
+
+      <view class="history-header">
+        <view class="movie-info">
+          <text class="movie-title">{{item.movie.title}}</text>
+          <text class="movie-genres" wx:if="{{item.movie.genres}}">
+            {{item.movie.genres.join(' | ')}}
+          </text>
+        </view>
+
+        <!-- Model Badge -->
+        <view
+          class="model-badge"
+          style="background-color: {{modelColors[item.model_name] || '#999'}};">
+          <text class="model-text">{{item.model_name}}</text>
+        </view>
+      </view>
+
+      <view class="history-meta">
+        <text class="source-info">From: {{item.source_movie.title}}</text>
+        <text class="timestamp">{{item.formattedTime}}</text>
+      </view>
+    </view>
+
+    <!-- Load More -->
+    <view class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">
+      <text wx:if="{{!loading}}">Load More</text>
+      <text wx:if="{{loading}}">Loading...</text>
+    </view>
+
+    <!-- End of List -->
+    <view class="end-of-list" wx:if="{{!hasMore && history.length > 0}}">
+      <text>No more history</text>
+    </view>
+  </view>
+</view>
