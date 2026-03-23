@@ -60,6 +60,7 @@ def index(request):
         return HttpResponse("Hello,this is connTest index.")
 
 
+@csrf_exempt
 def get_rand_movies(request):
     """Get 5 random movies from database."""
     from random import sample
@@ -80,6 +81,7 @@ def get_rand_movies(request):
     return api_response(data=results)
 
 
+@csrf_exempt
 def get_this_movie(request):
     """Get a specific movie from database."""
     try:
@@ -101,6 +103,7 @@ def get_this_movie(request):
     return api_response(data={"0": result})
 
 
+@csrf_exempt
 def post_st_movies(request):
     """POST /post_st_movies/
 
@@ -140,6 +143,7 @@ def post_st_movies(request):
     return api_response(data=results)
 
 
+@csrf_exempt
 def post_of_movies(request):
     """POST /post_of_movies/
 
