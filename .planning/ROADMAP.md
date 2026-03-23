@@ -231,7 +231,7 @@
 - [x] UI-06: 推荐历史显示使用的模型标签
 - [ ] UI-07: 提取硬编码API URL到全局配置 (Gap Closure)
 - [ ] UI-08: 添加错误处理回调函数 (Gap Closure)
-- [ ] UI-09: 修复潜在的空指针访问和统一API响应处理 (Gap Closure)
+- [x] UI-09: 修复潜在的空指针访问和统一API响应处理 (Gap Closure)
 
 **Success Criteria:**
 1. 首页可以选择电影类型进行筛选
@@ -252,7 +252,7 @@
 - `wechatdevs/app.json` - 路由配置更新
 
 **Plans:**
-7/8 plans executed
+8/8 plans executed
 - [x] 07-01-PLAN.md - App Setup: UUID Generation, TabBar Update, New Page Routes (Wave 1, 3 tasks) - covers UI-05
 - [x] 07-02-PLAN.md - Homepage Enhancement: Genre Filter, Model Badge, History Recording (Wave 2, 2 tasks) - covers UI-01, UI-02
 - [x] 07-03-PLAN.md - Rankings Page: Popular/Top Rated Tabs with WeUI Tabbar (Wave 2, 4 tasks) - covers UI-03
@@ -260,7 +260,7 @@
 - [x] 07-05-PLAN.md - History Page: Recommendation History with Model Tags (Wave 3, 4 tasks) - covers UI-05, UI-06
 - [ ] 07-06-PLAN.md - **Gap Closure**: Extract hardcoded API URLs to global config (Wave 1, 5 tasks) - covers UI-07
 - [ ] 07-07-PLAN.md - **Gap Closure**: Add error handlers to recommendation functions (Wave 1, 2 tasks) - covers UI-08
-- [ ] 07-08-PLAN.md - **Gap Closure**: Fix undefined access and standardize API response (Wave 1, 2 tasks) - covers UI-09
+- [x] 07-08-PLAN.md - **Gap Closure**: Fix undefined access and standardize API response (Wave 1, 2 tasks) - covers UI-09
 
 ---
 
