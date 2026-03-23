@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "mp-tabbar": "../../weui-miniprogram/tabbar/tabbar",
+    "mp-cell": "../../weui-miniprogram/cell/cell",
+    "mp-badge": "../../weui-miniprogram/badge/badge"
+  },
+  "navigationBarTitleText": "Rankings"
+}
