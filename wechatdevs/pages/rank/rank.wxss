@@ -1,13 +1,24 @@
 /* pages/rank/rank.wxss */
 
 .container {
-  background: #f5f5f5;
+  background: #F5F5F5;
   min-height: 100vh;
 }
 
 .rank-tabbar {
   background: #fff;
   border-bottom: 1rpx solid #e5e5e5;
+}
+
+/* 覆盖weui tabbar标签字体大小 */
+.rank-tabbar .weui-tabbar__label {
+  font-size: 32rpx !important;
+  font-weight: 500;
+}
+
+.rank-tabbar .weui-bar__item_on .weui-tabbar__label {
+  color: #2E7D32 !important;
+  font-weight: 600;
 }
 
 .tab-content {
@@ -22,43 +33,90 @@
   font-size: 28rpx;
 }
 
+/* 电影列表 - 卡片化布局 */
 .movie-list {
-  background: #fff;
-  border-radius: 20rpx;
-  overflow: hidden;
+  padding: 0 16rpx;
 }
 
 .movie-item {
   display: flex;
   align-items: center;
-  padding: 30rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.movie-item:last-child {
-  border-bottom: none;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
 }
 
 .movie-item:active {
-  background: #f5f5f5;
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
+/* 排名勋章 - 放大并加描边 */
 .rank-number {
-  width: 60rpx;
-  height: 60rpx;
-  line-height: 60rpx;
+  width: 72rpx;
+  height: 72rpx;
+  line-height: 72rpx;
   text-align: center;
-  background: #f0f0f0;
+  background: #F5F5F5;
   border-radius: 50%;
-  font-size: 28rpx;
+  font-size: 32rpx;
   font-weight: bold;
   color: #666;
-  margin-right: 20rpx;
+  margin-right: 24rpx;
+  flex-shrink: 0;
 }
 
-.rank-number.top-three {
-  background: #ff6b6b;
+/* 第一名 - 金色渐变 + 白色描边 */
+.movie-item:nth-child(1) .rank-number {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
   color: #fff;
+  border: 4rpx solid #fff;
+  box-shadow: 0 4rpx 16rpx rgba(255, 215, 0, 0.5);
+  width: 80rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 36rpx;
+}
+
+/* 第二名 - 银色渐变 + 白色描边 */
+.movie-item:nth-child(2) .rank-number {
+  background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+  color: #fff;
+  border: 4rpx solid #fff;
+  box-shadow: 0 4rpx 16rpx rgba(192, 192, 192, 0.5);
+  width: 80rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 36rpx;
+}
+
+/* 第三名 - 铜色渐变 + 白色描边 */
+.movie-item:nth-child(3) .rank-number {
+  background: linear-gradient(135deg, #CD7F32 0%, #B87333 100%);
+  color: #fff;
+  border: 4rpx solid #fff;
+  box-shadow: 0 4rpx 16rpx rgba(205, 127, 50, 0.5);
+  width: 80rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 36rpx;
+}
+
+/* 海报占位符 */
+.movie-poster {
+  width: 80rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+  border-radius: 12rpx;
+  margin-right: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  flex-shrink: 0;
 }
 
 .movie-info {
@@ -67,11 +125,12 @@
 }
 
 .movie-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   color: #333;
-  font-weight: 500;
+  font-weight: 600;
   display: block;
-  margin-bottom: 10rpx;
+  margin-bottom: 8rpx;
+  line-height: 1.4;
 }
 
 .movie-meta {
@@ -81,26 +140,27 @@
 
 .genre-tags {
   font-size: 24rpx;
-  color: #666;
+  color: #999;
 }
 
 .rating-info {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  min-width: 150rpx;
+  min-width: 160rpx;
+  margin-left: 16rpx;
 }
 
 .avg-rating {
   font-size: 32rpx;
-  color: #ff6b6b;
+  color: #2E7D32;
   font-weight: bold;
 }
 
 .rating-count {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #999;
-  margin-top: 5rpx;
+  margin-top: 4rpx;
 }
 
 .empty-state {

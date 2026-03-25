@@ -15,9 +15,10 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib import font_manager
 
 
-# Configure matplotlib for high-resolution output
+# Configure matplotlib for high-resolution output and Chinese support
 plt.rcParams['figure.dpi'] = 300
 plt.rcParams['savefig.dpi'] = 300
 plt.rcParams['font.size'] = 10
@@ -26,6 +27,24 @@ plt.rcParams['axes.titlesize'] = 12
 plt.rcParams['legend.fontsize'] = 9
 plt.rcParams['xtick.labelsize'] = 9
 plt.rcParams['ytick.labelsize'] = 9
+
+# Set Chinese font - try multiple options
+def set_chinese_font():
+    """Try to find and set a Chinese font."""
+    chinese_fonts = ['Microsoft YaHei', 'SimHei', 'Arial Unicode MS', 'WenQuanYi Micro Hei', 'Noto Sans CJK SC']
+    available_fonts = [f.name for f in font_manager.fontManager.ttflist]
+
+    for font in chinese_fonts:
+        if font in available_fonts:
+            plt.rcParams['font.sans-serif'] = [font] + plt.rcParams['font.sans-serif']
+            print(f"Using Chinese font: {font}")
+            return font
+
+    print("Warning: No Chinese font found. Charts may not display Chinese characters correctly.")
+    return None
+
+set_chinese_font()
+plt.rcParams['axes.unicode_minus'] = False  # Fix minus sign display
 
 # Set seaborn style
 sns.set_style("whitegrid")
@@ -199,11 +218,16 @@ def generate_charts(df: pd.DataFrame, output_path: Path) -> None:
         df: DataFrame with model results
         output_path: Path to save the chart image
     """
+    # Set font for this figure
+    plt.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'Arial Unicode MS']
+    plt.rcParams['axes.unicode_minus'] = False
+
     # Create figure with 2x2 subplots
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle('Model Comparison Analysis', fontsize=14, fontweight='bold', y=0.98)
+    fig.suptitle('模型对比分析', fontsize=14, fontweight='bold', y=0.98)
 
     models = df['model'].tolist()
+    model_labels = ['SVD矩阵分解', 'NCF神经网络', 'LightGCN图网络']
     colors = sns.color_palette("husl", n_colors=3)
 
     # Chart 1: RMSE and MAE (lower is better)
@@ -217,12 +241,12 @@ def generate_charts(df: pd.DataFrame, output_path: Path) -> None:
     bars1 = ax1.bar(x - width/2, rmse_vals, width, label='RMSE', color=colors[0], alpha=0.8)
     bars2 = ax1.bar(x + width/2, mae_vals, width, label='MAE', color=colors[1], alpha=0.8)
 
-    ax1.set_xlabel('Model')
-    ax1.set_ylabel('Error Value')
-    ax1.set_title('Prediction Error Comparison (Lower is Better)')
+    ax1.set_xlabel('模型')
+    ax1.set_ylabel('误差值')
+    ax1.set_title('预测误差对比 (越低越好)')
     ax1.set_xticks(x)
-    ax1.set_xticklabels(models)
-    ax1.legend()
+    ax1.set_xticklabels(model_labels)
+    ax1.legend(['RMSE', 'MAE'])
     ax1.grid(axis='y', alpha=0.3)
 
     # Add value labels on bars
@@ -253,22 +277,22 @@ def generate_charts(df: pd.DataFrame, output_path: Path) -> None:
         values = [df[df['model'] == model][metric].values[0] for metric in ranking_metrics]
         bars = ax2.bar(x + i * width, values, width, label=model, color=colors[i], alpha=0.8)
 
-    ax2.set_xlabel('Metric')
-    ax2.set_ylabel('Score')
-    ax2.set_title('Ranking Metrics Comparison (Higher is Better)')
+    ax2.set_xlabel('指标')
+    ax2.set_ylabel('分数')
+    ax2.set_title('排序指标对比 (越高越好)')
     ax2.set_xticks(x + width)
-    ax2.set_xticklabels(ranking_labels)
-    ax2.legend()
+    ax2.set_xticklabels(['精确率@10', '召回率@10', 'NDCG@10', '命中率@10'])
+    ax2.legend(['SVD', 'NCF', 'LightGCN'], title='模型')
     ax2.grid(axis='y', alpha=0.3)
 
     # Chart 3: Training Time (log scale)
     ax3 = axes[1, 0]
     train_times = df['train_time'].values
 
-    bars = ax3.bar(models, train_times, color=colors, alpha=0.8)
-    ax3.set_xlabel('Model')
-    ax3.set_ylabel('Training Time (seconds)')
-    ax3.set_title('Training Time Comparison (Log Scale)')
+    bars = ax3.bar(model_labels, train_times, color=colors, alpha=0.8)
+    ax3.set_xlabel('模型')
+    ax3.set_ylabel('训练时间 (秒)')
+    ax3.set_title('训练时间对比 (对数刻度)')
     ax3.set_yscale('log')
     ax3.grid(axis='y', alpha=0.3)
 
@@ -289,10 +313,10 @@ def generate_charts(df: pd.DataFrame, output_path: Path) -> None:
     model_names = list(scores.keys())
     score_values = list(scores.values())
 
-    bars = ax4.bar(model_names, score_values, color=colors, alpha=0.8)
-    ax4.set_xlabel('Model')
-    ax4.set_ylabel('Weighted Score')
-    ax4.set_title('Overall Performance Score (Weighted Average)')
+    bars = ax4.bar(model_labels, score_values, color=colors, alpha=0.8)
+    ax4.set_xlabel('模型')
+    ax4.set_ylabel('加权得分')
+    ax4.set_title('综合性能评分 (加权平均)')
     ax4.set_ylim(0, 1.0)
     ax4.grid(axis='y', alpha=0.3)
 
@@ -302,12 +326,20 @@ def generate_charts(df: pd.DataFrame, output_path: Path) -> None:
         height = bar.get_height()
         label = f'{score:.3f}'
         if score == best_score:
-            label += ' ★'
-        ax4.annotate(label,
-                    xy=(bar.get_x() + bar.get_width() / 2, height),
-                    xytext=(0, 3),
-                    textcoords="offset points",
-                    ha='center', va='bottom', fontsize=10, fontweight='bold')
+            label += ' ★最优'
+            # For the best score (NCF), place label inside the bar to avoid overlap with title
+            ax4.annotate(label,
+                        xy=(bar.get_x() + bar.get_width() / 2, height),
+                        xytext=(0, -15),
+                        textcoords="offset points",
+                        ha='center', va='top', fontsize=10, fontweight='bold',
+                        color='white')
+        else:
+            ax4.annotate(label,
+                        xy=(bar.get_x() + bar.get_width() / 2, height),
+                        xytext=(0, 3),
+                        textcoords="offset points",
+                        ha='center', va='bottom', fontsize=10, fontweight='bold')
 
     plt.tight_layout(rect=[0, 0, 1, 0.96])
 

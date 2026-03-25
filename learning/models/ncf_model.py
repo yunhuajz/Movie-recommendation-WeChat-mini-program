@@ -124,17 +124,32 @@ class NCFModel(nn.Module):
 
         return rating
 
-    def _create_mappings(self, ratings_df: pd.DataFrame):
-        """Create ID to index mappings from ratings DataFrame."""
+    def _create_mappings(self, ratings_df: pd.DataFrame, data_dir: str = None):
+        """Create ID to index mappings from ratings DataFrame.
+
+        Maps UserID to 0-indexed (user_id - 1) and MovieID using data_loader's movie_id_map.
+        This ensures consistency with MovieLensDataset.
+        """
+        from learning.data.data_loader import MovieLensDataLoader
+
+        if data_dir is None:
+            data_dir = 'learning/ml-1m'  # Default fallback
+
+        loader = MovieLensDataLoader(data_dir)
+        movie_id_map = loader.get_movie_id_map()
+
         unique_users = ratings_df['UserID'].unique()
         unique_items = ratings_df['MovieID'].unique()
 
-        self.user_id_map = {uid: idx for idx, uid in enumerate(unique_users)}
-        self.item_id_map = {iid: idx for idx, iid in enumerate(unique_items)}
+        # UserID: convert to 0-indexed (matching MovieLensDataset behavior)
+        self.user_id_map = {uid: uid - 1 for uid in unique_users}
+        # MovieID: use data_loader's mapping
+        self.item_id_map = {mid: movie_id_map[mid] for mid in unique_items if mid in movie_id_map}
+
         self.reverse_user_map = {idx: uid for uid, idx in self.user_id_map.items()}
         self.reverse_item_map = {idx: iid for iid, idx in self.item_id_map.items()}
 
-        return len(unique_users), len(unique_items)
+        return len(self.user_id_map), len(self.item_id_map)
 
     def set_full_mappings(self, full_ratings_df: pd.DataFrame):
         """Set mappings from full dataset for evaluation on held-out users.
@@ -174,19 +189,23 @@ class NCFModel(nn.Module):
             self for chaining
         """
         from torch.utils.data import DataLoader
-        from learning.data.dataset import NCFDataset
+        from learning.data.dataset import MovieLensDataset
 
         if data_dir is None:
             raise ValueError("data_dir is required for NCF training")
 
         # Create mappings from full dataset if provided, otherwise from training data
         mappings_df = full_ratings_df if full_ratings_df is not None else ratings_df
-        self._create_mappings(mappings_df)
+        self._create_mappings(mappings_df, data_dir)
         self.global_mean = ratings_df['Rating'].mean()
 
-        # Update num_users and num_items to match full dataset
-        self.num_users = len(self.user_id_map)
-        self.num_items = len(self.item_id_map)
+        # Get actual user/movie counts from the dataset
+        num_unique_users = len(self.user_id_map)
+        num_unique_items = len(self.item_id_map)
+
+        # Update num_users and num_items to match actual counts
+        self.num_users = num_unique_users
+        self.num_items = num_unique_items
 
         # Re-initialize embeddings if sizes changed
         if self.user_embedding_gmf.num_embeddings != self.num_users:
@@ -195,10 +214,12 @@ class NCFModel(nn.Module):
             self.item_embedding_gmf = nn.Embedding(self.num_items, self.embedding_dim)
             self.item_embedding_mlp = nn.Embedding(self.num_items, self.embedding_dim)
             self._init_weights()
-            self.to(device)
 
-        # Create dataset with negative sampling
-        dataset = NCFDataset(data_dir, ratings_df)
+        # Move model to device before training
+        self.to(device)
+
+        # Create dataset for rating regression (not negative sampling)
+        dataset = MovieLensDataset(data_dir, ratings_df)
         dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
 
         # Optimizer and loss
@@ -220,32 +241,16 @@ class NCFModel(nn.Module):
             num_batches = 0
 
             for batch in dataloader:
-                users = batch['user'].to(device)
-                pos_items = batch['pos_item'].to(device)
-                neg_items = batch['neg_items'].to(device)
+                users, items, ratings = batch
+                users = users.to(device)
+                items = items.to(device)
+                ratings = ratings.to(device)
 
                 optimizer.zero_grad()
 
-                # Positive samples: predict ratings (should be high)
-                pos_ratings = self.forward(users, pos_items)
-                pos_targets = torch.ones_like(pos_ratings) * 4.0  # High rating for positive
-
-                # Negative samples: predict ratings (should be low)
-                # neg_items shape: (batch_size, num_negatives)
-                batch_size_curr = users.size(0)
-                num_neg = neg_items.size(1)
-
-                # Expand users to match negative items
-                users_expanded = users.unsqueeze(1).expand(-1, num_neg).reshape(-1)
-                neg_items_flat = neg_items.reshape(-1)
-
-                neg_ratings = self.forward(users_expanded, neg_items_flat)
-                neg_targets = torch.ones_like(neg_ratings) * 1.0  # Low rating for negative
-
-                # Compute loss
-                pos_loss = criterion(pos_ratings, pos_targets.to(device))
-                neg_loss = criterion(neg_ratings, neg_targets.to(device))
-                loss = pos_loss + neg_loss
+                # Predict ratings and compute MSE loss against true ratings
+                predictions = self.forward(users, items)
+                loss = criterion(predictions, ratings)
 
                 loss.backward()
                 optimizer.step()
@@ -291,12 +296,15 @@ class NCFModel(nn.Module):
     def _compute_val_loss(self, val_df: pd.DataFrame,
                           criterion: nn.Module,
                           device: torch.device) -> float:
-        """Compute validation loss."""
+        """Compute validation loss using batch processing for efficiency."""
         self.eval()
-        total_loss = 0
-        count = 0
 
         with torch.no_grad():
+            # Convert validation data to tensors
+            user_ids = []
+            movie_ids = []
+            ratings = []
+
             for _, row in val_df.iterrows():
                 user_id = int(row['UserID'])
                 movie_id = int(row['MovieID'])
@@ -305,17 +313,22 @@ class NCFModel(nn.Module):
                 if user_id in self.user_id_map and movie_id in self.item_id_map:
                     user_idx = self.user_id_map[user_id]
                     item_idx = self.item_id_map[movie_id]
+                    user_ids.append(user_idx)
+                    movie_ids.append(item_idx)
+                    ratings.append(rating)
 
-                    user_tensor = torch.tensor([user_idx], dtype=torch.long).to(device)
-                    item_tensor = torch.tensor([item_idx], dtype=torch.long).to(device)
-                    target = torch.tensor([rating], dtype=torch.float).to(device)
+            if len(user_ids) == 0:
+                return float('inf')
 
-                    pred = self.forward(user_tensor, item_tensor)
-                    loss = criterion(pred, target)
-                    total_loss += loss.item()
-                    count += 1
+            # Batch compute predictions
+            user_tensor = torch.tensor(user_ids, dtype=torch.long).to(device)
+            item_tensor = torch.tensor(movie_ids, dtype=torch.long).to(device)
+            target_tensor = torch.tensor(ratings, dtype=torch.float).to(device)
 
-        return total_loss / count if count > 0 else float('inf')
+            pred = self.forward(user_tensor, item_tensor)
+            loss = criterion(pred, target_tensor)
+
+        return loss.item()
 
     def predict_rating(self, user_id: int, movie_id: int) -> float:
         """Predict single rating.
@@ -343,7 +356,7 @@ class NCFModel(nn.Module):
             pred = self.forward(user_tensor, item_tensor)
             return float(pred.item())
 
-    def predict_batch(self, user_ids: List[int], movie_ids: List[int]) -> torch.Tensor:
+    def predict_batch(self, user_ids: List[int], movie_ids: List[int]) -> np.ndarray:
         """Predict ratings for batch of user-movie pairs.
 
         Args:
@@ -351,16 +364,50 @@ class NCFModel(nn.Module):
             movie_ids: List of movie IDs
 
         Returns:
-            Tensor of predicted ratings
+            Numpy array of predicted ratings
         """
         if not self.is_fitted:
             raise RuntimeError("Model not fitted. Call fit() first.")
 
-        predictions = []
+        # Handle cold start - filter out unknown users/items
+        valid_pairs = []
+        default_values = []
+
         for uid, mid in zip(user_ids, movie_ids):
-            pred = self.predict_rating(uid, mid)
-            predictions.append(pred)
-        return torch.tensor(predictions, dtype=torch.float)
+            if uid not in self.user_id_map or mid not in self.item_id_map:
+                default_values.append(float(np.clip(self.global_mean, MIN_RATING, MAX_RATING)))
+            else:
+                valid_pairs.append((self.user_id_map[uid], self.item_id_map[mid]))
+                default_values.append(None)
+
+        if not valid_pairs:
+            return np.array(default_values, dtype=np.float32)
+
+        # Batch prediction for valid pairs
+        user_indices = [pair[0] for pair in valid_pairs]
+        item_indices = [pair[1] for pair in valid_pairs]
+
+        # Get device from model parameters
+        device = next(self.parameters()).device
+
+        with torch.no_grad():
+            user_tensor = torch.tensor(user_indices, dtype=torch.long, device=device)
+            item_tensor = torch.tensor(item_indices, dtype=torch.long, device=device)
+            predictions = self.forward(user_tensor, item_tensor)
+            # Convert to numpy for easier iteration
+            predictions = predictions.cpu().numpy()
+
+        # Merge default values with predictions
+        result = []
+        pred_idx = 0
+        for default_val in default_values:
+            if default_val is None:
+                result.append(float(predictions[pred_idx]))
+                pred_idx += 1
+            else:
+                result.append(default_val)
+
+        return np.array(result, dtype=np.float32)
 
     def evaluate_rating(self, test_df: pd.DataFrame,
                        evaluator: Evaluator) -> Dict[str, float]:

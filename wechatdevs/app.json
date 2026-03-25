@@ -10,32 +10,32 @@
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#fff",
-    "navigationBarTitleText": "Movies",
+    "navigationBarTitleText": "电影推荐",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
     "list": [
       {
         "pagePath": "pages/movies/movies",
-        "text": "Movies",
+        "text": "首页",
         "iconPath": "/icon/movie.png",
         "selectedIconPath": "/icon/movie_selected.png"
       },
       {
         "pagePath": "pages/rank/rank",
-        "text": "Rankings",
+        "text": "排行榜",
         "iconPath": "/icon/movie.png",
         "selectedIconPath": "/icon/movie_selected.png"
       },
       {
         "pagePath": "pages/history/history",
-        "text": "History",
+        "text": "历史",
         "iconPath": "/icon/user.png",
         "selectedIconPath": "/icon/user_selected.png"
       },
       {
         "pagePath": "pages/index/index",
-        "text": "Mine",
+        "text": "我的",
         "iconPath": "/icon/user.png",
         "selectedIconPath": "/icon/user_selected.png"
       }

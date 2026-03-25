@@ -13,16 +13,24 @@ from pathlib import Path
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import torch
 from learning.data import MovieLensDataLoader, user_level_split
 from learning.models.ncf_model import NCFModel
 from learning.evaluator import Evaluator
 
 
-def train_ncf(data_dir: str, output_path: str, results_path: str):
+def train_ncf(data_dir: str, output_path: str, results_path: str, device: str = None):
     """Train and evaluate NCF model."""
     print("=" * 50)
     print("NCF Model Training")
     print("=" * 50)
+
+    # Auto-detect device if not specified
+    if device is None:
+        device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    print(f"\nUsing device: {device}")
+    if device == 'cuda':
+        print(f"  GPU: {torch.cuda.get_device_name(0)}")
 
     # Load data
     print("\n[1/5] Loading MovieLens 1M...")
@@ -50,8 +58,9 @@ def train_ncf(data_dir: str, output_path: str, results_path: str):
         mlp_layers=[64, 32, 16]
     )
 
-    # Train with early stopping
-    model.fit(train_df, val_df=val_df, data_dir=data_dir, full_ratings_df=loader.ratings)
+    # Train with early stopping - optimized hyperparameters for GPU training
+    model.fit(train_df, val_df=val_df, data_dir=data_dir, full_ratings_df=loader.ratings,
+              epochs=20, batch_size=512, lr=0.0005, weight_decay=1e-5, patience=3, device=device)
     train_time = time.time() - start_time
     print(f"  Training time: {train_time:.1f}s")
 
@@ -73,6 +82,9 @@ def train_ncf(data_dir: str, output_path: str, results_path: str):
         'embedding_dim': 64,
         'mlp_layers': [64, 32, 16],
         'n_epochs': 20,
+        'batch_size': 512,
+        'lr': 0.0005,
+        'weight_decay': 1e-5,
         'train_time': train_time,
         **rating_metrics,
         **ranking_metrics
@@ -104,6 +116,7 @@ if __name__ == '__main__':
     parser.add_argument('--data-dir', default='learning/ml-1m')
     parser.add_argument('--output', default='models/ncf_model.pth')
     parser.add_argument('--results', default='results/ncf_results.json')
+    parser.add_argument('--device', default=None, help='Device to use (cuda/cpu), auto-detect if not specified')
     args = parser.parse_args()
 
-    train_ncf(args.data_dir, args.output, args.results)
+    train_ncf(args.data_dir, args.output, args.results, args.device)

@@ -75,6 +75,6 @@ App({
   globalData: {
     userInfo: null,
     userId: null,
-    apiBaseUrl: 'http://127.0.0.1:8000/connTest'
+    apiBaseUrl: 'http://127.0.0.1:8080/connTest'
   }
 })

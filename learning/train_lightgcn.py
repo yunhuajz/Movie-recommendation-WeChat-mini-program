@@ -49,8 +49,8 @@ def train_lightgcn(data_dir: str, output_path: str, results_path: str):
     val_dataset = LightGCNDataset(data_dir, val_df) if len(val_df) > 0 else None
 
     print("\n[4/5] Training LightGCN model...")
-    print("  Config: embedding_dim=64, n_layers=3, lr=0.001, epochs=200")
-    print("  Early stopping: patience=20, monitor=val_rmse")
+    print("  Config: embedding_dim=64, n_layers=3, lr=0.001, max_epochs=200")
+    print("  Early stopping: patience=10, monitor=val_rmse")
 
     start_time = time.time()
 
@@ -64,13 +64,13 @@ def train_lightgcn(data_dir: str, output_path: str, results_path: str):
         message_dropout=0.0
     )
 
-    # Train with early stopping
+    # Train with early stopping (max 200 epochs, stop if no improvement for 10 epochs)
     model.fit(
         train_dataset=train_dataset,
         val_dataset=val_dataset,
         epochs=200,
         lr=0.001,
-        patience=20,
+        patience=10,
         device='cuda' if torch.cuda.is_available() else 'cpu'
     )
 
@@ -81,13 +81,16 @@ def train_lightgcn(data_dir: str, output_path: str, results_path: str):
     print("\n[5/5] Evaluating...")
     evaluator = Evaluator(k=10)
 
+    # Get movie_id_map from loader
+    movie_id_map = loader.get_movie_id_map()
+
     # Rating prediction metrics
     print("  Computing rating metrics...")
-    rating_metrics = model.evaluate_rating(test_df, evaluator)
+    rating_metrics = model.evaluate_rating(test_df, evaluator, movie_id_map=movie_id_map)
 
     # Ranking metrics
     print("  Computing ranking metrics...")
-    ranking_metrics = model.evaluate_ranking(test_df, evaluator, k=10)
+    ranking_metrics = model.evaluate_ranking(test_df, evaluator, k=10, movie_id_map=movie_id_map)
 
     # Combine results
     results = {

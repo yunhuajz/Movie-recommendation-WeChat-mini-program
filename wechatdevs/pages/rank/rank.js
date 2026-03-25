@@ -5,8 +5,8 @@ Page({
   data: {
     // Tab configuration
     tabs: [
-      { text: 'Popular', value: 0 },
-      { text: 'Top Rated', value: 1 }
+      { text: '热门榜', value: 0 },
+      { text: '评分榜', value: 1 }
     ],
     currentTab: 0,
 

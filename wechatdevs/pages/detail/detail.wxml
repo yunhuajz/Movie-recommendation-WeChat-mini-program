@@ -2,7 +2,7 @@
 <view class="container">
   <!-- Loading State -->
   <view class="loading-state" wx:if="{{loading}}">
-    <text>Loading movie details...</text>
+    <text>正在加载电影详情...</text>
   </view>
 
   <!-- Error State -->
@@ -23,7 +23,7 @@
 
     <!-- Genre Tags -->
     <view class="genre-section" wx:if="{{movie.genres && movie.genres.length > 0}}">
-      <view class="section-title">Genres</view>
+      <view class="section-title">类型标签</view>
       <view class="genre-tags">
         <view class="genre-tag" wx:for="{{movie.genres}}" wx:key="*this">
           {{item}}
@@ -33,16 +33,16 @@
 
     <!-- Rating Section -->
     <view class="rating-section" wx:if="{{movie.rating_stats}}">
-      <view class="section-title">Ratings</view>
+      <view class="section-title">评分统计</view>
 
       <!-- Overall Rating -->
       <view class="overall-rating">
         <view class="rating-score">
           <text class="score-value">{{movie.rating_stats.avg_rating}}</text>
-          <text class="score-max">/ 5</text>
+          <text class="score-max">/ 5 分</text>
         </view>
         <view class="rating-count">
-          {{movie.rating_stats.rating_count}} ratings
+          {{movie.rating_stats.rating_count}} 人评分
         </view>
       </view>
 
@@ -65,7 +65,7 @@
 
     <!-- Back Button -->
     <view class="action-section">
-      <view class="back-btn" bindtap="onBack">← Back</view>
+      <view class="back-btn" bindtap="onBack">← 返回</view>
     </view>
   </view>
 </view>

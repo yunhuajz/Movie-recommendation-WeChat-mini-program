@@ -196,9 +196,10 @@ class LightGCN(nn.Module):
         user_emb = self.final_user_embeddings[user_id]
         item_emb = self.final_item_embeddings[movie_id]
 
-        # Compute score and map to [1, 5] range
+        # Compute score and map to [1, 5] range using linear scaling
         score = torch.dot(user_emb, item_emb)
-        rating = MIN_RATING + (MAX_RATING - MIN_RATING) * torch.sigmoid(score)
+        rating = 3.0 + 0.4 * score
+        rating = torch.clamp(rating, MIN_RATING, MAX_RATING)
 
         return rating.item()
 
@@ -219,11 +220,10 @@ class LightGCN(nn.Module):
         user_embs = self.final_user_embeddings[user_ids]  # (batch_size, embedding_dim)
         item_embs = self.final_item_embeddings[movie_ids]  # (batch_size, embedding_dim)
 
-        # Compute scores
+        # Compute scores and map to [1, 5] range using linear scaling
         scores = torch.sum(user_embs * item_embs, dim=1)
-
-        # Map to [1, 5] range
-        ratings = MIN_RATING + (MAX_RATING - MIN_RATING) * torch.sigmoid(scores)
+        ratings = 3.0 + 0.4 * scores
+        ratings = torch.clamp(ratings, MIN_RATING, MAX_RATING)
 
         return ratings
 
@@ -260,9 +260,10 @@ class LightGCN(nn.Module):
         user_embs = user_embeddings[users]
         item_embs = item_embeddings[items]
 
-        # Compute predictions
+        # Compute predictions using linear scaling
         scores = torch.sum(user_embs * item_embs, dim=1)
-        preds = MIN_RATING + (MAX_RATING - MIN_RATING) * torch.sigmoid(scores)
+        preds = 3.0 + 0.4 * scores
+        preds = torch.clamp(preds, MIN_RATING, MAX_RATING)
 
         # MSE loss
         targets = torch.tensor(ratings, dtype=torch.float, device=preds.device)
@@ -272,7 +273,7 @@ class LightGCN(nn.Module):
 
     def fit(self, train_dataset, val_dataset=None, epochs: int = 200,
             lr: float = 0.001, patience: int = 20,
-            device: str = 'cpu') -> 'LightGCN':
+            device: str = 'cpu', eval_freq: int = 1) -> 'LightGCN':
         """Train the LightGCN model with early stopping.
 
         Args:
@@ -282,6 +283,7 @@ class LightGCN(nn.Module):
             lr: Learning rate (default: 0.001)
             patience: Early stopping patience (default: 20)
             device: Device to train on ('cpu' or 'cuda')
+            eval_freq: Validation frequency in epochs (default: 1)
 
         Returns:
             self for method chaining
@@ -306,7 +308,7 @@ class LightGCN(nn.Module):
 
         print(f"Training LightGCN: {self.num_users} users, {self.num_items} items, "
               f"{self.embedding_dim} dims, {self.n_layers} layers")
-        print(f"  Device: {device}, Epochs: {epochs}, LR: {lr}, Patience: {patience}")
+        print(f"  Device: {device}, Epochs: {epochs}, LR: {lr}, Patience: {patience}, Eval freq: {eval_freq}")
 
         for epoch in range(epochs):
             # Training
@@ -317,8 +319,8 @@ class LightGCN(nn.Module):
             loss.backward()
             optimizer.step()
 
-            # Validation
-            if val_dataset is not None and (epoch + 1) % 5 == 0:
+            # Validation (使用 eval_freq 参数控制频率)
+            if val_dataset is not None and (epoch + 1) % eval_freq == 0:
                 val_rmse = self._evaluate_val_rmse(val_dataset, device)
 
                 print(f"  Epoch {epoch + 1}/{epochs}, Loss: {loss.item():.4f}, "
@@ -336,7 +338,7 @@ class LightGCN(nn.Module):
                     if patience_counter >= patience:
                         print(f"  Early stopping at epoch {epoch + 1}")
                         break
-            elif (epoch + 1) % 10 == 0:
+            elif (epoch + 1) % 5 == 0:
                 print(f"  Epoch {epoch + 1}/{epochs}, Loss: {loss.item():.4f}")
 
         # Restore best state
@@ -382,7 +384,8 @@ class LightGCN(nn.Module):
             item_emb = item_embeddings[movie_id]
 
             score = torch.dot(user_emb, item_emb)
-            pred = MIN_RATING + (MAX_RATING - MIN_RATING) * torch.sigmoid(score)
+            pred = 3.0 + 0.4 * score
+            pred = torch.clamp(pred, MIN_RATING, MAX_RATING)
 
             preds.append(pred.item())
             targets.append(rating)
@@ -395,12 +398,15 @@ class LightGCN(nn.Module):
         return rmse.item()
 
     def evaluate_rating(self, test_df: pd.DataFrame,
-                       evaluator: Evaluator) -> Dict[str, float]:
+                       evaluator: Evaluator,
+                       movie_id_map: Dict[int, int] = None) -> Dict[str, float]:
         """Evaluate rating prediction metrics.
 
         Args:
             test_df: Test DataFrame with UserID, MovieID, Rating
             evaluator: Evaluator instance
+            movie_id_map: Optional mapping from original movie ID to 0-indexed.
+                          If provided, movie IDs will be mapped before prediction.
 
         Returns:
             Dict with 'rmse' and 'mae' keys
@@ -416,9 +422,9 @@ class LightGCN(nn.Module):
             movie_id = int(row['MovieID'])
             rating = float(row['Rating'])
 
-            # Map movie_id to index (we need the movie_id_map from dataset)
-            # For evaluation, we assume movie_id is already mapped
-            # This is handled by the caller (train script)
+            # Map movie_id if movie_id_map is provided
+            if movie_id_map is not None and movie_id in movie_id_map:
+                movie_id = movie_id_map[movie_id]
 
             pred_rating = self.predict_rating(user_id, movie_id)
             y_true.append(rating)
@@ -430,7 +436,8 @@ class LightGCN(nn.Module):
         return evaluator.evaluate_rating(y_true_t, y_pred_t)
 
     def evaluate_ranking(self, test_df: pd.DataFrame,
-                        evaluator: Evaluator, k: int = 10) -> Dict[str, float]:
+                        evaluator: Evaluator, k: int = 10,
+                        movie_id_map: Dict[int, int] = None) -> Dict[str, float]:
         """Evaluate ranking metrics.
 
         For each user, get top-k recommendations and compare to ground truth.
@@ -439,6 +446,8 @@ class LightGCN(nn.Module):
             test_df: Test DataFrame
             evaluator: Evaluator instance
             k: Number of recommendations
+            movie_id_map: Optional mapping from original movie ID to 0-indexed.
+                          Used to convert between original IDs and internal indices.
 
         Returns:
             Dict with precision@k, recall@k, ndcg@k, hit_rate@k
@@ -446,9 +455,14 @@ class LightGCN(nn.Module):
         if not self.is_fitted:
             raise RuntimeError("Model not fitted. Call fit() first.")
 
-        # Build user -> ground truth mapping
+        # Build reverse mapping: index -> original movie_id
+        if movie_id_map is not None:
+            reverse_movie_map = {v: k for k, v in movie_id_map.items()}
+        else:
+            reverse_movie_map = {i: i for i in range(self.num_items)}
+
+        # Build user -> ground truth mapping (using original movie IDs)
         user_ground_truth = {}
-        user_test_items = {}
 
         for _, row in test_df.iterrows():
             user_id = int(row['UserID']) - 1  # Convert to 0-indexed
@@ -468,12 +482,15 @@ class LightGCN(nn.Module):
             user_ids = [user_id] * len(all_items)
             preds = self.predict_batch(user_ids, all_items)
 
-            # Get top-k
+            # Get top-k (these are internal indices)
             top_k_indices = torch.topk(preds, k=min(k, len(all_items))).indices
-            top_k_items = [all_items[i] for i in top_k_indices.tolist()]
+            top_k_items_idx = [all_items[i] for i in top_k_indices.tolist()]
+
+            # Convert internal indices to original movie IDs
+            top_k_movie_ids = [reverse_movie_map.get(idx, idx) for idx in top_k_items_idx]
 
             # Evaluate
-            recs = torch.tensor(top_k_items, dtype=torch.long)
+            recs = torch.tensor(top_k_movie_ids, dtype=torch.long)
             gt = torch.tensor(ground_truth, dtype=torch.long)
 
             user_metrics = evaluator.evaluate_user(recs, gt)

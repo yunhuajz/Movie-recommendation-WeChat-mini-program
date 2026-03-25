@@ -11,7 +11,7 @@
   <!-- Popular Movies Tab -->
   <view class="tab-content" wx:if="{{currentTab === 0}}">
     <view class="loading-container" wx:if="{{loadingPopular}}">
-      <text>Loading...</text>
+      <text>加载中...</text>
     </view>
 
     <view class="movie-list" wx:if="{{!loadingPopular}}">
@@ -24,6 +24,9 @@
 
         <view class="rank-number">{{index + 1}}</view>
 
+        <!-- 海报占位符 -->
+        <view class="movie-poster">🎬</view>
+
         <view class="movie-info">
           <text class="movie-title">{{item.title}}</text>
           <view class="movie-meta">
@@ -34,20 +37,20 @@
         </view>
 
         <view class="rating-info">
-          <text class="rating-count">{{item.rating_count}} ratings</text>
+          <text class="rating-count">{{item.rating_count}} 人评分</text>
         </view>
       </view>
     </view>
 
     <view class="empty-state" wx:if="{{!loadingPopular && popularMovies.length === 0}}">
-      <text>No popular movies found</text>
+      <text>暂无热门电影</text>
     </view>
   </view>
 
   <!-- Top Rated Movies Tab -->
   <view class="tab-content" wx:if="{{currentTab === 1}}">
     <view class="loading-container" wx:if="{{loadingTopRated}}">
-      <text>Loading...</text>
+      <text>加载中...</text>
     </view>
 
     <view class="movie-list" wx:if="{{!loadingTopRated}}">
@@ -60,6 +63,9 @@
 
         <view class="rank-number">{{index + 1}}</view>
 
+        <!-- 海报占位符 -->
+        <view class="movie-poster">🎬</view>
+
         <view class="movie-info">
           <text class="movie-title">{{item.title}}</text>
           <view class="movie-meta">
@@ -70,14 +76,14 @@
         </view>
 
         <view class="rating-info">
-          <text class="avg-rating">{{item.avg_rating}} / 5</text>
-          <text class="rating-count">{{item.rating_count}} ratings</text>
+          <text class="avg-rating">{{item.avg_rating}}</text>
+          <text class="rating-count">{{item.rating_count}} 人评分</text>
         </view>
       </view>
     </view>
 
     <view class="empty-state" wx:if="{{!loadingTopRated && topRatedMovies.length === 0}}">
-      <text>No top rated movies found</text>
+      <text>暂无高分电影</text>
     </view>
   </view>
 </view>

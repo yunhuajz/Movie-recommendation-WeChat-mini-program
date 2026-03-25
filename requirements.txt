@@ -1,0 +1,62 @@
+# 电影推荐系统 - Python 依赖列表
+# 安装命令: pip install -r requirements.txt
+
+# ============================================================
+# 核心依赖 (必须安装)
+# ============================================================
+
+# Django Web 框架
+Django>=4.2,<5.0
+
+# 跨域支持
+django-cors-headers>=4.0
+
+# PyTorch 深度学习框架 (CPU 版本)
+# 如果需要 GPU 版本，请访问 https://pytorch.org 获取安装命令
+torch>=2.0.0
+torchvision>=0.15.0
+
+# 数据处理
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+
+# 工具库
+python-dateutil>=2.8.0
+requests>=2.31.0
+
+# ============================================================
+# 可选依赖
+# ============================================================
+
+# 如果要重新训练模型，取消下面注释:
+# jupyter>=1.0.0
+# notebook>=6.5.0
+# matplotlib>=3.7.0
+# seaborn>=0.12.0
+
+# 如果要运行测试，取消下面注释:
+# pytest>=7.4.0
+# pytest-django>=4.7.0
+
+# ============================================================
+# 安装说明
+# ============================================================
+#
+# 1. 创建虚拟环境 (推荐):
+#    conda create -n movie python=3.9
+#    conda activate movie
+#
+# 或者使用 venv:
+#    python -m venv venv
+#    venv\Scripts\activate  (Windows)
+#    source venv/bin/activate  (Mac/Linux)
+#
+# 2. 安装依赖:
+#    pip install -r requirements.txt
+#
+# 3. 验证安装:
+#    python -c "import django; print(django.VERSION)"
+#    python -c "import torch; print(torch.__version__)"
+#
+# ============================================================

@@ -69,14 +69,14 @@ def get_rand_movies(request):
         return api_error("Not enough movies in database", status=500)
 
     rand_movies = sample(all_movies, 5)
-    results = {}
+    results = []
     for i, movie in enumerate(rand_movies):
         result = {
             'movie_id': movie.movie_id,
             'movie_name': movie.title,
             'movie_genres': '|'.join([g.name for g in movie.genres.all()])
         }
-        results[str(i)] = result
+        results.append(result)
 
     return api_response(data=results)
 
@@ -116,15 +116,30 @@ def post_st_movies(request):
     if request.method != 'POST':
         return api_error("Method not allowed", status=405)
 
+    # Support both POST body and query string
+    movie_id_str = request.POST.get('movie_id') or request.GET.get('movie_id')
+    print(f"DEBUG post_st_movies: POST={request.POST}, GET={request.GET}, raw body={request.body}")
+    if not movie_id_str:
+        # Try to parse from request body as JSON
+        try:
+            import json
+            body = json.loads(request.body.decode('utf-8'))
+            movie_id_str = body.get('movie_id')
+        except (json.JSONDecodeError, AttributeError):
+            pass
+
     try:
-        movie_id = int(request.POST.get('movie_id'))
+        movie_id = int(movie_id_str)
     except (ValueError, TypeError):
-        return api_error("movie_id must be an integer", status=400)
+        return api_error(f"movie_id must be an integer, got: {movie_id_str}", status=400)
 
     try:
         recommender = get_recommender()
         recommendations = recommender.recommend_similar_movies(movie_id, top_k=5)
     except Exception as e:
+        import traceback
+        print(f"Recommendation error: {e}")
+        print(traceback.format_exc())
         return api_error(f"Recommendation failed: {str(e)}", status=500)
 
     if not recommendations:
@@ -156,8 +171,19 @@ def post_of_movies(request):
     if request.method != 'POST':
         return api_error("Method not allowed", status=405)
 
+    # Support both POST body and query string
+    movie_id_str = request.POST.get('movie_id') or request.GET.get('movie_id')
+    if not movie_id_str:
+        # Try to parse from request body as JSON
+        try:
+            import json
+            body = json.loads(request.body.decode('utf-8'))
+            movie_id_str = body.get('movie_id')
+        except (json.JSONDecodeError, AttributeError):
+            pass
+
     try:
-        movie_id = int(request.POST.get('movie_id'))
+        movie_id = int(movie_id_str)
     except (ValueError, TypeError):
         return api_error("movie_id must be an integer", status=400)
 
@@ -165,6 +191,9 @@ def post_of_movies(request):
         recommender = get_recommender()
         recommendations = recommender.recommend_for_movie(movie_id, top_k=5)
     except Exception as e:
+        import traceback
+        print(f"Recommendation error: {e}")
+        print(traceback.format_exc())
         return api_error(f"Recommendation failed: {str(e)}", status=500)
 
     if not recommendations:
@@ -517,23 +546,23 @@ def get_recommendation_history(request):
         return api_error("Invalid page number", status=400)
 
     # Build response with movie details
+    # Optimize: Batch fetch all movies to avoid N+1 queries
+    movie_ids = [r.movie_id for r in page_obj.object_list]
+    source_ids = [r.source_movie_id for r in page_obj.object_list]
+    all_ids = list(set(movie_ids + source_ids))
+    movies_map = {m.movie_id: m for m in Movie.objects.filter(movie_id__in=all_ids)}
+
     data = []
     for record in page_obj.object_list:
         record_data = record.to_dict(include_movie_data=False)
 
-        # Include movie details
-        try:
-            movie = Movie.objects.get(pk=record.movie_id)
-            record_data['movie'] = movie.to_dict()
-        except Movie.DoesNotExist:
-            record_data['movie'] = None
+        # Include movie details from pre-fetched map
+        movie = movies_map.get(record.movie_id)
+        record_data['movie'] = movie.to_dict() if movie else None
 
-        # Include source movie details
-        try:
-            source_movie = Movie.objects.get(pk=record.source_movie_id)
-            record_data['source_movie'] = source_movie.to_dict()
-        except Movie.DoesNotExist:
-            record_data['source_movie'] = None
+        # Include source movie details from pre-fetched map
+        source_movie = movies_map.get(record.source_movie_id)
+        record_data['source_movie'] = source_movie.to_dict() if source_movie else None
 
         data.append(record_data)
 

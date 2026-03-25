@@ -1,0 +1,63 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 个人信息横幅 -->
+  <view class="profile-banner">
+    <view class="avatar-container">
+      <button wx:if="{{!hasUserInfo && canIUse}}" open-type="getUserInfo" bindgetuserinfo="getUserInfo" class="avatar-btn"> 获取头像 </button>
+      <block wx:else>
+        <image bindtap="bindViewTap" class="userinfo-avatar" src="{{userInfo.avatarUrl}}" mode="cover"></image>
+      </block>
+    </view>
+    <text class="userinfo-nickname">{{hasUserInfo ? userInfo.nickName : '点击获取头像'}}</text>
+    <text class="welcome-text">🎬 发现好电影</text>
+  </view>
+
+  <!-- 功能入口网格 -->
+  <view class="features-section">
+    <view class="section-title">常用功能</view>
+    <view class="feature-grid">
+      <view class="feature-item" bindtap="onFeatureTap" data-feature="favorites">
+        <view class="feature-icon">❤️</view>
+        <text class="feature-text">我的收藏</text>
+      </view>
+      <view class="feature-item" bindtap="onFeatureTap" data-feature="ratings">
+        <view class="feature-icon">⭐</view>
+        <text class="feature-text">我的评分</text>
+      </view>
+      <view class="feature-item" bindtap="onFeatureTap" data-feature="settings">
+        <view class="feature-icon">⚙️</view>
+        <text class="feature-text">设置</text>
+      </view>
+      <view class="feature-item" bindtap="onFeatureTap" data-feature="help">
+        <view class="feature-icon">❓</view>
+        <text class="feature-text">帮助反馈</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-section">
+    <view class="section-title">观影统计</view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-number">{{stats.watched || 0}}</text>
+        <text class="stat-label">看过</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{stats.favorites || 0}}</text>
+        <text class="stat-label">收藏</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{stats.ratings || 0}}</text>
+        <text class="stat-label">评分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态提示 -->
+  <view class="empty-state">
+    <view class="empty-illustration">🍿</view>
+    <text class="empty-title">享受观影时光</text>
+    <text class="empty-desc">希望您在这里找到心仪的电影</text>
+  </view>
+</view>

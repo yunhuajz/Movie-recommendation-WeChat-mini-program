@@ -57,37 +57,32 @@ class NCFRecommender(Recommender):
             return self._model.predict_batch(user_ids, movie_ids)
 
     def recommend_for_movie(self, movie_id: int, top_k: int = 5) -> List[Dict[str, Any]]:
-        """Recommend movies based on collaborative filtering (user-based).
-
-        Strategy: Find representative users who would like this movie,
-        then predict what other movies they would rate highly.
-        Uses NCF model predictions for ranking.
-
-        Args:
-            movie_id: Source movie ID (1-indexed)
-            top_k: Number of recommendations
-
-        Returns:
-            List of recommended movies with metadata, sorted by predicted rating
-        """
+        """Recommend movies based on collaborative filtering (user-based)."""
         # Get all valid movie IDs from the model's item_id_map
         all_movie_ids = list(self._model.item_id_map.keys())
 
+        print(f"DEBUG: movie_id={movie_id}, all_movie_ids count={len(all_movie_ids)}")
+        print(f"DEBUG: item_id_map type={type(self._model.item_id_map)}, sample keys={list(self._model.item_id_map.keys())[:5] if all_movie_ids else 'empty'}")
+
         if movie_id not in all_movie_ids:
+            print(f"DEBUG: movie_id {movie_id} not in item_id_map")
             return []
 
         # Sample representative users
         sample_user_ids = list(range(1, min(1001, NUM_USERS + 1), 10))
+        print(f"DEBUG: sample_user_ids count={len(sample_user_ids)}, first 5={sample_user_ids[:5]}")
 
         # Batch predict ratings for source movie across sample users
         source_movie_ids = [movie_id] * len(sample_user_ids)
         ratings = self.predict_batch(sample_user_ids, source_movie_ids)
+        print(f"DEBUG: ratings shape={ratings.shape}, sample values={ratings[:5]}")
 
         # Find users who would rate this movie highly
         interested_users = [
             uid for uid, rating in zip(sample_user_ids, ratings)
             if rating > 3.5
         ]
+        print(f"DEBUG: interested_users count={len(interested_users)}, first 5={interested_users[:5] if interested_users else 'empty'}")
 
         if not interested_users:
             interested_users = list(range(1, 51))
@@ -139,10 +134,10 @@ class NCFRecommender(Recommender):
                 title = f"Movie {mid}"
                 genres = []
             results.append({
-                'movie_id': mid,
+                'movie_id': int(mid),
                 'title': title,
                 'genres': genres,
-                'predicted_rating': round(score, 2)
+                'predicted_rating': float(round(score, 2))
             })
 
         return results

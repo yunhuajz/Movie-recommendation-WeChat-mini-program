@@ -122,7 +122,8 @@ def recommend_same_type_movie(PROJECT_ROOT, movie_id_val, top_k=20):
     p = p / np.sum(p)
 
     results = set()
-    while len(results) != 5:
+    target_count = min(5, num_movies)
+    while len(results) < target_count:
         c = np.random.choice(num_movies, 1, p=p)[0]
         results.add(c)
     final_results = [movies_orig[val] for val in results]
@@ -156,6 +157,11 @@ def recommend_other_favorite_movie(PROJECT_ROOT, movie_id_val, top_k=20):
 
     favorite_user_id = np.argsort(probs_user_favorite_similarity)[0][-top_k:]
 
+    # Filter out invalid user IDs (ID 0 would cause -1 index)
+    favorite_user_id = favorite_user_id[favorite_user_id > 0]
+    if len(favorite_user_id) == 0:
+        return []
+
     # What movies do these users like
     probs_users_embeddings = users_matrics[favorite_user_id - 1].reshape([-1, feature_dim])
     probs_users_embeddings = probs_users_embeddings / np.sqrt(np.sum(np.square(probs_users_embeddings), axis=1, keepdims=True))
@@ -166,8 +172,9 @@ def recommend_other_favorite_movie(PROJECT_ROOT, movie_id_val, top_k=20):
     p = np.argmax(probs_similarity, 1)
 
     results = set()
-    while len(results) != 5:
-        c = p[random.randrange(top_k)]
+    target_count = min(5, len(p))
+    while len(results) < target_count:
+        c = p[random.randrange(len(p))]
         results.add(c)
     final_results = [movies_orig[val] for val in results]
     return final_results
