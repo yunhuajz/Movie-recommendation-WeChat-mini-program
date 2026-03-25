@@ -119,6 +119,15 @@ python stop_server.py
 - `ratings.dat` - 评分数据
 - `users.dat` - 用户信息
 
+### 4. 缺少缓存文件 (.p 文件)
+
+**注意**: 由于 GitHub 文件大小限制（100MB），以下缓存文件未包含在仓库中，但会在首次运行数据处理时自动生成：
+- `preprocess.p` - 预处理数据缓存
+- `movie_matrics.p` - 电影特征矩阵缓存
+- `users_matrics.p` - 用户特征矩阵缓存
+
+如果运行时报错缺少这些文件，请运行数据预处理脚本（从 `learning/` 目录下的 notebook 或脚本运行数据加载流程）。
+
 ### 4. CORS 跨域问题
 
 Django 已配置 CORS，如果遇到跨域问题，检查:
